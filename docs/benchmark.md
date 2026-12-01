@@ -32,10 +32,14 @@ one 50 ms clock and the action rate limit already bound it, and a sleeping mode 
 | Gate | Limit | Measures |
 |---|---|---|
 | `maxWorkPerCall` | 1,000,000 | The single most expensive call (`setup`, `onAction`, `onTick`, `onPlayerStatus`, `sync`) |
-| `maxWorkPerSecond` | 500,000 | One match's sustained cost: tick cost per second of match time, plus every player sending actions at the server's rate limit (`maxActionsPerSecond`, 30) at the 95th percentile action cost |
+| `maxWorkPerSecond` | 500,000 per 8 seats | One match's sustained cost: tick cost per second of match time, plus every player sending actions at the mode's rate limit (`actionRate` in `mode.json`, else the server's `maxActionsPerSecond`, 30) at the 95th percentile action cost. A mode of 9 to 16 players gets twice the budget, 17 to 20 three times: the server admits such a match as that many |
 
 The second gate assumes the worst a client is allowed to do (30 actions a second from every player), because the
 server cannot know your players are polite.
+
+A mode where nobody can act that fast (a puzzle placed by drag and drop) declares a lower `actionRate`: the server
+refuses actions above it, and the bench counts with it. This is what makes a large match fit: 20 players at 30 actions
+a second leave about 2,500 units per action, at 6 a second about 12,500.
 
 For scale, on a typical server core one unit of code is about 5 ns, so the per-call limit is about 5 ms of code,
 and the per-second limit is roughly 50 KB of steps per second, or about 2.5 ms of code per second, per match.

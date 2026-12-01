@@ -25,6 +25,19 @@ re-approved with the new kit. Every entry below says whether build output change
 
 **Work units.** `bench` numbers are part of the contract too: an entry says when they change.
 
+## 0.10.0
+
+Matches of up to 20 players.
+
+- `players.max` may be up to 20 (was 8), in `mode.json`, the schema and `check`.
+- New optional `mode.json` field `actionRate` (1-30): the most actions per second one player may send. The server
+  enforces it (default 30, as before), and the bench counts with it in the sustained-cost gate.
+- The sustained-cost gate (`maxWorkPerSecond`) is per 8 seats: a mode of 9-16 players gets twice the budget, 17-20
+  three times. The server admits such a match as that many matches.
+
+Build output is unchanged: approved hashes stay valid. Bench numbers are unchanged for every mode of up to 8 players
+without `actionRate`.
+
 ## 0.9.0
 
 PixiJS for mode clients, a source policy that tells server code from client code, and device testing in `dev`.

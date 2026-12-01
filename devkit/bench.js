@@ -14,11 +14,13 @@
 // Two gates, from runtime/limits.json:
 //   maxWorkPerCall    the most expensive single call (setup, action, tick, status, sync)
 //   maxWorkPerSecond  the sustained cost of one match: tick cost per second of match time, plus
-//                     every player sending actions at the server's rate limit (maxActionsPerSecond),
-//                     each costing the 95th percentile action
+//                     every player sending actions at the mode's rate limit (its actionRate, else the
+//                     server's maxActionsPerSecond), each costing the 95th percentile action. A match of
+//                     more than 8 seats gets one budget per 8 (budgetsOf): the server admits it as that
+//                     many matches.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bundleServer, isOffline, limits, loadMode } from './build.js';
+import { actionRateOf, budgetsOf, bundleServer, isOffline, limits, loadMode } from './build.js';
 import { MatchHost } from './match.js';
 import { fuzzRun } from './test.js';
 
@@ -66,7 +68,7 @@ function countedReplay({ manifest, bundle, players, seed, inputs }) {
 export async function runBench({ modeName, runs = 10, seed = 1, report = {} }) {
   const mode = await loadMode(modeName);
   const { manifest } = mode;
-  const gates = { maxWorkPerCall: limits.maxWorkPerCall, maxWorkPerSecond: limits.maxWorkPerSecond, workPerByte: limits.workPerByte };
+  const gates = { maxWorkPerCall: limits.maxWorkPerCall, maxWorkPerSecond: limits.maxWorkPerSecond * budgetsOf(manifest), workPerByte: limits.workPerByte };
   const cost = (w) => w.units + limits.workPerByte * w.bytes;
   console.log(`Benchmarking ${manifest.id} ${manifest.version} (work units; the same on every machine)\n`);
 
@@ -129,7 +131,8 @@ export async function runBench({ modeName, runs = 10, seed = 1, report = {} }) {
   const maxCall = Math.max(0, ...Object.values(calls).map((c) => c.max));
   const tickPerSecond = tickMs > 0 ? Math.round(tickUnits / (tickMs / 1000)) : 0;
   const actionP95 = calls.action?.p95 ?? 0;
-  const actionsPerSecond = manifest.players.max * limits.maxActionsPerSecond * actionP95;
+  const actionRate = actionRateOf(manifest);
+  const actionsPerSecond = manifest.players.max * actionRate * actionP95;
   const perSecond = tickPerSecond + actionsPerSecond;
   const codeShare = countedUnits > 0 ? Math.round((100 * codeUnits) / countedUnits) : 0;
   // The server's capacity is players, so the same numbers per player: the sustained cost shared by the seats of a
@@ -152,7 +155,7 @@ export async function runBench({ modeName, runs = 10, seed = 1, report = {} }) {
     const secondOk = perSecond <= gates.maxWorkPerSecond;
     line(callOk, `most expensive call: ${maxCall} units (limit ${gates.maxWorkPerCall})`);
     line(secondOk, `sustained cost: ${perSecond} units per match-second (limit ${gates.maxWorkPerSecond})`);
-    console.log(`        = ticks ${tickPerSecond}/s + ${manifest.players.max} players × ${limits.maxActionsPerSecond} actions/s × ${actionP95} (p95 action)`);
+    console.log(`        = ticks ${tickPerSecond}/s + ${manifest.players.max} players × ${actionRate} actions/s × ${actionP95} (p95 action)`);
     if (!callOk) failures.push(`the most expensive call costs ${maxCall} units, over the limit of ${gates.maxWorkPerCall}. Spread the work over ticks or keep less state per call.`);
     if (!secondOk) failures.push(`one match costs ${perSecond} units per second, over the limit of ${gates.maxWorkPerSecond}. Sleep when nothing moves (ctx.sleepUntil), do less per tick, or make actions cheaper.`);
     console.log(`\n  Of all cost: ${codeShare}% code, ${100 - codeShare}% data (${dataBytes} bytes over ${runs} matches).`);
