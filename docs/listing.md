@@ -10,7 +10,8 @@ validates all of it.
 | `description` | at most 2000 characters | The mode's page |
 | `tags` | at most 8; 2-20 chars each, lowercase letters, digits, dashes | Store filters |
 | `author` | free text | "by ..." |
-| `players` | `{ min, max }`, 1 <= min <= max <= 8 | Player count |
+| `players` | `{ min, max }`, 1 <= min <= max <= 20 | Player count |
+| `actionRate` | optional, 1-30 | The most actions per second one player may send; the server enforces it and the bench counts with it (default 30) |
 | `orientation` | `portrait`, `landscape` or `any` | Which way to hold the phone |
 | `runtime` | `online` (default) or `offline` | Offline results are not verified and earn nothing |
 

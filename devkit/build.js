@@ -17,7 +17,21 @@ export const ID_PATTERN = /^[a-z][a-z0-9-]{2,31}$/;
 const TAG_PATTERN = /^[a-z0-9][a-z0-9-]{1,19}$/;
 // Every key mode.json may have; schema/mode.schema.json lists the same ones. Anything else is most likely a typo.
 const MANIFEST_KEYS = ['$schema', 'id', 'name', 'version', 'sdk', 'author', 'runtime', 'tagline', 'description', 'tags',
-  'players', 'orientation', 'server', 'client', 'clientModel', 'fuzz'];
+  'players', 'actionRate', 'orientation', 'server', 'client', 'clientModel', 'fuzz'];
+/** The most players a match can have. */
+export const MAX_PLAYERS = 20;
+/** Seats one unit of the per-second budget pays for: a match of more players gets a budget per this many. */
+export const SEATS_PER_BUDGET = 8;
+
+/** The actions per second a player of this mode may send: its `actionRate`, else the server's limit. */
+export function actionRateOf(manifest) {
+  return manifest.actionRate ?? limits.maxActionsPerSecond;
+}
+
+/** How many per-second budgets a match of this mode gets: one per SEATS_PER_BUDGET seats (the server admits it as as many matches). */
+export function budgetsOf(manifest) {
+  return Math.max(1, Math.ceil((manifest.players?.max ?? 1) / SEATS_PER_BUDGET));
+}
 const ORIENTATIONS = ['portrait', 'landscape', 'any'];
 /** Store thumbnail files, looked for in this order (the server's ModeRegistry uses the same list and limit). */
 export const THUMBNAIL_FILES = ['thumb.webp', 'thumb.png', 'thumb.jpg'];
@@ -74,8 +88,12 @@ export function validateManifest(manifest, dir) {
   }
   if (typeof manifest.name !== 'string' || manifest.name.length === 0) problems.push('name is required.');
   const { min, max } = manifest.players ?? {};
-  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min || max > 8) {
-    problems.push('players must be { min, max } with 1 <= min <= max <= 8.');
+  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min || max > MAX_PLAYERS) {
+    problems.push(`players must be { min, max } with 1 <= min <= max <= ${MAX_PLAYERS}.`);
+  }
+  if (manifest.actionRate !== undefined
+    && (!Number.isInteger(manifest.actionRate) || manifest.actionRate < 1 || manifest.actionRate > limits.maxActionsPerSecond)) {
+    problems.push(`actionRate must be a whole number of actions per second, 1 to ${limits.maxActionsPerSecond}.`);
   }
   const runtime = manifest.runtime ?? 'online';
   if (runtime !== 'online' && runtime !== 'offline') problems.push('runtime must be "online" or "offline".');

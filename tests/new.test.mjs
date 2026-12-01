@@ -93,6 +93,16 @@ test('the mode.json schema and validateManifest agree', () => {
   // Every mode runs on the same 50 ms grid: there is no tick rate to declare.
   assert.match(validateManifest({ tickRate: 20 }).join('\n'), /unknown key "tickRate"/);
 
+  // Up to 20 players, with the schema's bounds; actionRate is a whole number from 1 to the server's limit.
+  const base = { id: 'abc', name: 'A', version: '1.0.0', server: 's', client: 'c', clientModel: 'm' };
+  const playersProblem = (players) => validateManifest({ ...base, players }).some((p) => p.startsWith('players '));
+  assert.equal(playersProblem({ min: 2, max: 20 }), false);
+  assert.equal(playersProblem({ min: 2, max: 21 }), true);
+  assert.equal(schema.properties.players.properties.max.maximum, 20);
+  const rateProblem = (actionRate) => validateManifest({ ...base, players: { min: 1, max: 1 }, actionRate }).some((p) => p.startsWith('actionRate '));
+  for (const [value, bad] of [[6, false], [30, false], [0, true], [31, true], [2.5, true]]) assert.equal(rateProblem(value), bad, `actionRate ${value}`);
+  assert.equal(schema.properties.actionRate.maximum, 30);
+
   // The patterns match the ones the kit enforces.
   for (const [value, ok] of [['abc', true], ['ab', false], ['1abc', false], ['a-b-c', true], ['Abc', false]]) {
     assert.equal(new RegExp(schema.properties.id.pattern).test(value), ok, `schema id pattern on ${value}`);
