@@ -39,7 +39,8 @@ export async function writeVendor({ id, specifier, contents, header, requires = 
     plugins: [vendorStubPlugin(), ...plugins],
     logLevel: 'warning',
   });
-  const code = `${header}${result.outputFiles[0].text}`;
+  // LF only, so the file and its hash are the same whatever line endings a checkout gave the licence it quotes.
+  const code = `${header}${result.outputFiles[0].text}`.replace(/\r\n/g, '\n');
   if (/<\/script/i.test(code)) throw new Error(`${id} contains "</script": it could not be put into the frame inline.`);
   const file = `${id}.js`;
   writeFileSync(path.join(root, 'vendors', file), code);
