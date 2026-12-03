@@ -36,8 +36,17 @@ Shared libraries and the game's look.
 - **The look** (`docs/look.md`): `@blockbrawl/mode-sdk/look` (themes, the player's cosmetics, tile styles, boards, HUD
   classes such as `.bb-btn` and `.bb-popup`, icons, the MyBloque font) and `@blockbrawl/mode-sdk/look-pixi` (tile and
   board textures, glyph atlas, particles, tweens, the winter scene), both vendors. Its images come from a **pack** the
-  host supplies; the kit's stand-ins (`look/default`) have every image name at the game art's size. New example mode
-  `look-gallery`.
+  host supplies; the kit's stand-ins (`look/default`) have every image name at the game art's size.
+- **Three reference modes, which are the templates.** `modes/` keeps `duel-lite` (turn), `stack-race` (realtime) and
+  `tap-rush` (solo); `brawl-modes new --template turn|realtime|solo` copies one of them. `templates/` keeps only the
+  workspace files. `tile-frenzy` moves to `devkit/fixtures` as the bench's load test; `bloom-blocks` and
+  `trail-clash` are no longer kit examples (the game keeps its own copies).
+- **Local play** (`docs/local-play.md`): `shell/runner.js` runs a solo mode's `server.js` on the device with no server, in
+  a sandboxed frame with no network (`shell/runner-host.js` is the match host). `brawl-modes dev <mode> --local` plays
+  it that way.
+- **`tap-rush` 2.0.0** is an online solo mode: the server keeps the score; it is drawn with the look.
+- **`runtime: "offline"` is deprecated.** It still builds and plays; `check` says so, and `new --offline` creates a
+  solo mode.
 - **Shell**: `createShell` and `createOfflineShell` take `vendors` (scripts) and `pack` (JSON text); `vendorsOf(html)`
   reads a document's vendors and `modeDocument` builds the frame's document.
 - **CLI**: `brawl-modes pack <dir>` builds and checks a look pack; `dev --pack <dir>` plays a mode with one;

@@ -58,10 +58,10 @@ test('MatchHost runs a due tick before the action, the action keeps its time, an
   assert.equal(host.advanceTo(2000), 1350); // the tick at 450 was due: one tick at 650, the rest dropped
 });
 
-test('the sleeping examples still wake for their turn deadlines when nobody acts', async () => {
+test('the sleeping example still wakes for its turn deadlines when nobody acts', async () => {
   const { loadMode, bundleServer } = await import('../devkit/build.js');
   const { devPlayers } = await import('../devkit/match.js');
-  for (const [id, timeoutMs] of [['duel-lite', 30000], ['bloom-blocks', 20000]]) {
+  for (const [id, timeoutMs] of [['duel-lite', 30000]]) {
     const mode = await loadMode(id);
     const steps = [];
     const host = new MatchHost({

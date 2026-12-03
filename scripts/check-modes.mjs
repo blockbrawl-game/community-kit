@@ -15,7 +15,9 @@ const args = process.argv.slice(2);
 const compare = args.includes('--baseline');
 const update = args.includes('--update-baseline');
 const named = args.filter((a) => !a.startsWith('--'));
-const ids = named.length ? named : readdirSync(modesDir).filter((d) => statSync(join(modesDir, d)).isDirectory()).sort();
+// The reference modes, and the bench's load test (8 players on every slot), which is a fixture rather than an example.
+const STRESS = ['tile-frenzy'];
+const ids = named.length ? named : [...readdirSync(modesDir).filter((d) => statSync(join(modesDir, d)).isDirectory()).sort(), ...STRESS];
 
 const baseline = existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, 'utf8')) : {};
 let failed = false;

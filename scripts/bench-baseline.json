@@ -1,13 +1,4 @@
 {
-  "bloom-blocks": {
-    "maxCallUnits": 4681,
-    "unitsPerSecond": 135240,
-    "perPlayer": {
-      "unitsPerSecond": 67620,
-      "batchesPerSecond": 6.14,
-      "bytesPerSecond": 879
-    }
-  },
   "duel-lite": {
     "maxCallUnits": 4705,
     "unitsPerSecond": 205740,
@@ -16,9 +7,6 @@
       "batchesPerSecond": 7.36,
       "bytesPerSecond": 1439
     }
-  },
-  "look-gallery": {
-    "offline": true
   },
   "stack-race": {
     "maxCallUnits": 5555,
@@ -30,7 +18,13 @@
     }
   },
   "tap-rush": {
-    "offline": true
+    "maxCallUnits": 783,
+    "unitsPerSecond": 23205,
+    "perPlayer": {
+      "unitsPerSecond": 23205,
+      "batchesPerSecond": 6.03,
+      "bytesPerSecond": 645
+    }
   },
   "tile-frenzy": {
     "maxCallUnits": 9329,
@@ -39,15 +33,6 @@
       "unitsPerSecond": 29829,
       "batchesPerSecond": 18.78,
       "bytesPerSecond": 2237
-    }
-  },
-  "trail-clash": {
-    "maxCallUnits": 37201,
-    "unitsPerSecond": 75565,
-    "perPlayer": {
-      "unitsPerSecond": 18891,
-      "batchesPerSecond": 8.44,
-      "bytesPerSecond": 636
     }
   }
 }

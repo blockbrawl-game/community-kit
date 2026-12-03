@@ -5,7 +5,7 @@ work here; find out which one you are doing first.
 
 - **Building or changing a game mode** (in `modes/<id>/`): follow [`modes/AGENTS.md`](modes/AGENTS.md). It is
   the same guide that `brawl-modes new` writes into a creator's own folder. Start with
-  `node devkit/cli.js new <id> --template turn|realtime|offline`.
+  `node devkit/cli.js new <id> --template turn|realtime|solo`.
 - **Changing the kit itself** (`devkit/`, `sdk/`, `runtime/`, `shell/`, `templates/`, `schema/`, `docs/`): read
   the rest of this file.
 
@@ -19,9 +19,9 @@ In this repository `npx brawl-modes <command>` is `node devkit/cli.js <command>`
 | `vendors/` | The vendors: PixiJS and the look as scripts the host puts into the frame, with `vendors.json` (files and sha256). Built by `scripts/vendor-pixi.mjs` and `scripts/vendor-look.mjs`; never edit by hand (`docs/vendors.md`) | Hosts; modes import them by their `@blockbrawl/mode-sdk/...` paths |
 | `look/` | The look's source (`src/`), its image names (`names.json`) and the stand-in pack (`default/`, made by `scripts/look-standins.mjs`) (`docs/look.md`) | `scripts/vendor-look.mjs`, `brawl-modes pack` |
 | `runtime/` | `prelude.js` (the sandbox side of the server runtime) and `limits.json` (every limit) | Embedded by the game server; changing them changes the server |
-| `shell/` | The play page that hosts a mode frame | Embedded by the game gateway |
+| `shell/` | The play page that hosts a mode frame (`shell.js`), and the local runner (`runner.js`, `runner-host.js`; docs/local-play.md) | The game gateway and client |
 | `devkit/` | The `brawl-modes` CLI: `new`, `dev`, `test`, `bench`, `check`, `build`, `publish`, `status` | Creators and the review server |
-| `templates/` | `turn`, `realtime`, `offline` and the `workspace` files `new` writes | `brawl-modes new` |
+| `templates/` | The `workspace` files `new` writes; the templates are the reference modes in `modes/` (`TEMPLATE_MODES` in `devkit/new.js`) | `brawl-modes new` |
 | `schema/mode.schema.json` | JSON schema of `mode.json` | Editors; must agree with `validateManifest` in `devkit/build.js` |
 | `modes/` | The example modes, which are also the reference for the docs | Everyone |
 | `devkit/fixtures/` | Broken modes that each must fail one check | Tests |

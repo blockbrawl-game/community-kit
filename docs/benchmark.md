@@ -47,11 +47,9 @@ The examples:
 
 | Mode | Most expensive call | Units per match-second |
 |---|---|---|
-| tile-frenzy (8 players, 30 ticks/s) | 9,369 | 245,630 |
+| tile-frenzy (`devkit/fixtures`, 8 players, 30 ticks/s) | 9,369 | 245,630 |
 | duel-lite | 4,510 | 205,064 |
 | stack-race | 5,545 | 165,364 |
-| bloom-blocks | 4,671 | 137,744 |
-| trail-clash | 37,221 | 75,697 |
 | tap-rush (offline) | none | none |
 
 ## How it is measured

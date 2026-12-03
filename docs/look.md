@@ -8,7 +8,7 @@ It is a vendor ([vendors.md](vendors.md)), so it costs your client nothing. **Th
 dev kit you see the kit's stand-ins: plain shapes at the real art's sizes. In the game you see the game's own art,
 which is not part of the public kit. Write your layout against the stand-ins and it fits the game's art unchanged.
 
-[`modes/look-gallery`](../modes/look-gallery) shows every piece: `npx brawl-modes dev look-gallery`.
+[`modes/tap-rush`](../modes/tap-rush) uses it: `npx brawl-modes dev tap-rush`.
 
 ## Start
 

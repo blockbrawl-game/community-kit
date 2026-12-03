@@ -1,14 +1,17 @@
 {
+  "$schema": "../../schema/mode.schema.json",
   "id": "tap-rush",
   "name": "Tap Rush",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "sdk": "0.1",
   "author": "BlockBrawl",
-  "runtime": "offline",
-  "tagline": "Tap the lit blocks before the clock runs out.",
-  "description": "Thirty seconds, a five by five board, and one lit block at a time. Tap it for a point, miss and you lose one. Reference mode for offline modes: no server script, the whole game is the client.",
-  "tags": ["solo", "arcade", "reflex"],
+  "tagline": "Tap the lit block as often as you can in thirty seconds.",
+  "description": "Thirty seconds, a five by five board, one lit block at a time: tap it for a point, miss and lose one. The reference solo mode: the server keeps the score, so it plays online and, with the same code, on the device with no connection. Drawn with the game's look.",
+  "tags": ["solo", "reflex"],
   "players": { "min": 1, "max": 1 },
   "orientation": "portrait",
-  "client": "client/index.html"
+  "server": "server.js",
+  "client": "client/index.html",
+  "clientModel": "client/model.js",
+  "fuzz": "tests/fuzz.js"
 }

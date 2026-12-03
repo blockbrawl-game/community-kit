@@ -5,117 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Tap Rush</title>
 <style>
-  :root { --bg: #14161c; --panel: #1e222b; --line: #2c323e; --text: #e8eaf0; --dim: #8b93a5; --lit: #4f9dff; --miss: #d64545; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; user-select: none; touch-action: manipulation; }
-  .top { display: flex; justify-content: space-between; width: min(100%, 320px); font-variant-numeric: tabular-nums; }
-  .top b { font-size: 22px; }
-  .top span { color: var(--dim); }
-  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(100%, 320px); aspect-ratio: 1; }
-  .cell { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 0; }
-  .cell.lit { background: var(--lit); border-color: var(--lit); }
-  .cell.miss { background: var(--miss); border-color: var(--miss); }
-  .overlay { position: fixed; inset: 0; background: rgba(10, 12, 16, 0.88); display: none; place-items: center; text-align: center; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px;
+         user-select: none; touch-action: manipulation; font: 400 15px/1.2 var(--bb-font); color: #fff;
+         background: linear-gradient(var(--bg1, #4a67ac), var(--bg2, #4a67ac)); }
+  .top { display: flex; align-items: center; gap: 8px; width: min(100%, 340px); }
+  .top .bb-pill { font-size: 18px; }
+  .top .grow { flex: 1; }
+  canvas { width: min(100%, 340px); height: auto; touch-action: none; }
+  .overlay { position: fixed; inset: 0; display: none; place-items: center; background: rgba(5, 8, 20, .72); }
   .overlay.show { display: grid; }
-  .overlay h1 { margin: 0 0 6px; font-size: 28px; }
-  .overlay p { margin: 0 0 16px; color: var(--dim); }
-  .overlay button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 0 4px; }
-  .overlay button.primary { background: var(--lit); border-color: var(--lit); color: #0b1220; font-weight: 600; }
+  .overlay .bb-popup { min-width: min(300px, 86vw); text-align: center; }
+  .overlay h1 { margin: 0 0 6px; font-size: 26px; font-weight: 400; }
+  .overlay p { margin: 0 0 14px; }
 </style>
 </head>
 <body>
-  <div class="top"><div><span>Score</span> <b id="score">0</b></div><div><span>Time</span> <b id="time">30</b></div></div>
-  <div class="board" id="board"></div>
-  <div class="overlay show" id="overlay">
-    <div>
-      <h1 id="title">Tap Rush</h1>
-      <p id="text">Tap the lit block. A miss costs a point.</p>
-      <button class="primary" id="start">Start</button>
-      <button id="back">Back</button>
+  <div class="top bb-outline">
+    <span class="bb-pill">Score <b id="score">0</b></span>
+    <span class="bb-pill">Time <b id="time">30</b></span>
+    <span class="grow"></span>
+    <button class="bb-btn bb-btn--square" id="exit" aria-label="Leave"><i class="bb-icon bb-icon--close"></i></button>
+  </div>
+  <canvas id="board"></canvas>
+  <div class="overlay" id="result">
+    <div class="bb-popup bb-outline">
+      <h1>Time is up</h1>
+      <p id="resultText"></p>
+      <button class="bb-btn bb-btn--green" id="leave">Continue</button>
     </div>
   </div>
 
 <script type="module">
-import { connectOffline } from '@blockbrawl/mode-sdk/offline.js';
+// The look (docs/look.md) gives the game's tiles, board, HUD pieces and font: the host supplies the art, so this page
+// carries none. Everything the server decides arrives as steps into the model (client/model.js).
+import { connect } from '@blockbrawl/mode-sdk/client';
+import { boardSize, look } from '@blockbrawl/mode-sdk/look';
+import { createModel } from './model.js';
+import { SIZE } from '../shared.js';
 
-const SIZE = 25;
-const DURATION_MS = 30000;
+const model = createModel();
+const m = model.state;
 const $ = (id) => document.getElementById(id);
-const cells = [];
-let lit = -1;
-let score = 0;
-let endsAt = 0;
-let running = false;
+const canvas = $('board');
+let cellPx = 64;
+let rim = 0;
+let missAt = -1;
 
-const game = connectOffline({
-  onReady(g) {
-    const me = g.players.find((p) => p.id === g.me);
-    if (me) $('text').textContent = `${me.name}, tap the lit block. A miss costs a point.`;
+await look.start({ base: 'classic' });
+
+const game = connect({
+  model,
+  onChange(batch) {
+    for (const step of batch.steps) if (step.t === 'miss') flashMiss(step.i);
+    draw();
+  },
+  onResult(result) {
+    $('resultText').textContent = `You scored ${result.scores[game.me] ?? m.score}.`;
+    $('result').classList.add('show');
   },
 });
 
-for (let i = 0; i < SIZE; i++) {
-  const cell = document.createElement('button');
-  cell.className = 'cell';
-  cell.setAttribute('aria-label', `Block ${i + 1}`);
-  cell.addEventListener('pointerdown', () => tap(i));
-  $('board').appendChild(cell);
-  cells.push(cell);
+/** The board at the size it is shown, in the current theme (it changes when the player's cosmetics arrive). */
+function layout() {
+  const scale = Math.min(devicePixelRatio, 2);
+  cellPx = Math.round((canvas.getBoundingClientRect().width || 340) / (SIZE + 0.2) * scale);
+  const size = boardSize(cellPx, { cols: SIZE });
+  canvas.width = size.width;
+  canvas.height = size.height;
+  rim = size.rim;
+  draw();
 }
 
-function light() {
-  let next = lit;
-  while (next === lit) next = Math.floor(Math.random() * SIZE);
-  if (lit >= 0) cells[lit].classList.remove('lit');
-  lit = next;
-  cells[lit].classList.add('lit');
+function draw() {
+  const theme = look.theme;
+  document.body.style.setProperty('--bg1', theme.background[0]);
+  document.body.style.setProperty('--bg2', theme.background[1]);
+  const g = canvas.getContext('2d');
+  look.paintBoard(g, cellPx, { cols: SIZE, sector: SIZE });
+  const at = (i) => [rim + (i % SIZE) * cellPx, rim + Math.floor(i / SIZE) * cellPx];
+  if (m.lit >= 0) look.paintTile(g, ...at(m.lit), cellPx, theme.palette[2]);
+  if (missAt >= 0) look.paintTile(g, ...at(missAt), cellPx, theme.palette[0], 'flat');
+  $('score').textContent = m.score;
 }
 
-function tap(index) {
-  if (!running) return;
-  if (index === lit) {
-    score++;
-    light();
-  } else {
-    score = Math.max(0, score - 1);
-    cells[index].classList.add('miss');
-    setTimeout(() => cells[index].classList.remove('miss'), 150);
-  }
-  $('score').textContent = score;
+function flashMiss(i) {
+  missAt = i;
+  setTimeout(() => { if (missAt === i) { missAt = -1; draw(); } }, 150);
 }
 
-function frame() {
-  if (!running) return;
-  const left = Math.max(0, endsAt - performance.now());
-  $('time').textContent = Math.ceil(left / 1000);
-  if (left <= 0) return finish();
-  requestAnimationFrame(frame);
-}
+canvas.addEventListener('pointerdown', (event) => {
+  if (!game.ready || m.over) return;
+  const box = canvas.getBoundingClientRect();
+  const scale = canvas.width / box.width;
+  const x = Math.floor(((event.clientX - box.left) * scale - rim) / cellPx);
+  const y = Math.floor(((event.clientY - box.top) * scale - rim) / cellPx);
+  if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+  game.send({ t: 'tap', i: y * SIZE + x });
+});
 
-function start() {
-  score = 0;
-  $('score').textContent = 0;
-  endsAt = performance.now() + DURATION_MS;
-  running = true;
-  $('overlay').classList.remove('show');
-  light();
-  requestAnimationFrame(frame);
-}
+// The countdown is drawn in the DOM a few times a second; the canvas only redraws when something changes.
+setInterval(() => {
+  if (game.ready) $('time').textContent = Math.max(0, Math.ceil((m.endsAt - game.timeMs()) / 1000));
+}, 200);
 
-function finish() {
-  running = false;
-  if (lit >= 0) cells[lit].classList.remove('lit');
-  lit = -1;
-  $('title').textContent = `Score ${score}`;
-  $('text').textContent = 'Time is up.';
-  $('start').textContent = 'Play again';
-  $('overlay').classList.add('show');
-  game.finish({ score });
-}
-
-$('start').addEventListener('click', start);
-$('back').addEventListener('click', () => game.exit());
+look.onChange(draw);
+addEventListener('resize', layout);
+layout();
+$('exit').addEventListener('click', () => game.exit());
+$('leave').addEventListener('click', () => game.exit());
 </script>
 </body>
 </html>

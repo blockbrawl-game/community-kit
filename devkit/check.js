@@ -15,6 +15,12 @@ export async function runCheck({ modeName, report = {} }) {
   const { manifest } = mode;
   const steps = {};
   console.log(`Checking ${manifest.id} ${manifest.version}\n`);
+  if (isOffline(manifest)) {
+    // Still accepted, so published offline modes keep working; new modes are solo modes (docs/local-play.md).
+    report.notes = [...(report.notes ?? []), 'runtime "offline" is deprecated'];
+    console.log('note  "runtime": "offline" is deprecated. Write a solo mode instead (players 1, `brawl-modes new <id> --template solo`):\n'
+      + '      the server keeps its score, and it plays with no connection too (docs/local-play.md).\n');
+  }
 
   const policy = await checkPolicy(mode);
   steps.policy = { passed: policy.length === 0, failures: policy };

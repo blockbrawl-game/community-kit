@@ -8,9 +8,10 @@ import { vendorsOf } from './vendors.js';
 const USAGE = `brawl-modes: build, test and check BlockBrawl community modes.
 
 Usage:
-  brawl-modes new <id> [--template turn|realtime|offline] [--name "Display name"]
+  brawl-modes new <id> [--template turn|realtime|solo] [--name "Display name"]
   brawl-modes dev <mode> [--players N] [--bots N] [--port 5173] [--host 127.0.0.1] [--seed N] [--pack dir]
   brawl-modes dev <mode> --remote [--gateway http://localhost:5121] [--players N] [--port 5173] [--pack dir]
+  brawl-modes dev <mode> --local [--port 5173] [--pack dir]
   brawl-modes test <mode> [--runs 20] [--seed N] [--record file.json] [--json]
   brawl-modes bench <mode> [--runs 10] [--seed N] [--json]
   brawl-modes check <mode> [--json]
@@ -19,7 +20,7 @@ Usage:
   brawl-modes publish <mode> [--server https://api.block-brawl.com] [--json]
   brawl-modes status [<submission> | <mode>] [--wait] [--json]
 
-new      creates ./modes/<id> from a template that passes check (turn is the default; --offline is --template offline)
+new      creates ./modes/<id> as a copy of a reference mode: turn (duel-lite, the default), realtime (stack-race) or solo (tap-rush)
 dev      plays the mode in the browser, every player side by side
 test     fuzz, sync, determinism, hydration and size checks
 bench    server cost in work units, the same on every machine, against the server's gates
@@ -32,11 +33,12 @@ status   your modes, one mode's submissions, or one submission (--wait until its
 <mode> is a mode id under your ./modes folder, or a path to a mode folder.
 A mode with "runtime": "offline" in mode.json has no server: dev serves only its client, test checks only its build.
 --json prints the result as one JSON object on stdout (the report goes to stderr), for tools and AI assistants.
+--local plays a one-player mode on the page with no server, the way the game plays it offline (docs/local-play.md).
 --pack plays the mode with a look pack (a pack folder or a built .pack.json) instead of the look's stand-in art.
 Docs: https://github.com/blockbrawl-game/community-kit/tree/main/docs`;
 
 // Flags that never take a value, so `new --offline my-mode` keeps my-mode as the id.
-const BOOLEAN_FLAGS = new Set(['json', 'offline', 'remote', 'help', 'wait', 'skip-check']);
+const BOOLEAN_FLAGS = new Set(['json', 'offline', 'remote', 'local', 'help', 'wait', 'skip-check']);
 
 function parseArgs(argv) {
   const positional = [];
@@ -80,7 +82,7 @@ try {
 
   if (command === 'new') {
     const { createMode, packageWarning } = await import('./new.js');
-    const template = flags.offline === true ? 'offline' : typeof flags.template === 'string' ? flags.template : 'turn';
+    const template = flags.offline === true ? 'solo' : typeof flags.template === 'string' ? flags.template : 'turn';
     const written = await createMode({ id: modeName, template, name: typeof flags.name === 'string' ? flags.name : undefined });
     console.log(`Created ${written.join(', ')} from the ${template} template.`);
     const warning = await packageWarning();
@@ -110,6 +112,9 @@ try {
       }));
     }
     process.exit(passed ? 0 : 1);
+  } else if (command === 'dev' && flags.local) {
+    const { startLocalDevServer } = await import('./dev-local.js');
+    await startLocalDevServer({ modeName, port: intFlag(flags.port, 'port'), pack: typeof flags.pack === 'string' ? flags.pack : undefined });
   } else if (command === 'dev' && flags.remote) {
     const { startRemoteDevServer } = await import('./dev-remote.js');
     await startRemoteDevServer({
