@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { bundleClient, communityRoot, loadMode } from './build.js';
+import { hostSupplies, loadPackOption } from './host.js';
 
 const PAGE = `<!doctype html>
 <html lang="en">
@@ -30,11 +31,14 @@ const status = document.getElementById('status');
 const response = await fetch('/api/client');
 const modeHtml = await response.text();
 if (!response.ok) { status.textContent = 'Client build failed: ' + modeHtml; throw new Error(modeHtml); }
+const { vendors, pack } = await (await fetch('/api/vendors')).json();
 
 const you = 'p1';
 createOfflineShell({
   frame: document.getElementById('mode'),
   modeHtml,
+  vendors,
+  pack,
   info: { modeId: info.manifest.id, version: info.manifest.version, you, players: [{ id: you, name: 'Player 1', isBot: false }] },
   onEvent(event, detail) {
     if (event === 'sync') status.textContent = 'running';
@@ -48,8 +52,10 @@ document.getElementById('reload').addEventListener('click', () => location.reloa
 </body>
 </html>`;
 
-export async function startOfflineDevServer({ modeName, port = 5173 }) {
+export async function startOfflineDevServer({ modeName, port = 5173, pack }) {
   const mode = await loadMode(modeName);
+  const packText = loadPackOption(pack);
+  let lastClient = null;
   const shellRoot = path.join(communityRoot, 'shell');
 
   const server = http.createServer(async (req, res) => {
@@ -65,10 +71,21 @@ export async function startOfflineDevServer({ modeName, port = 5173 }) {
     // Rebuilt on every request so a browser reload picks up edits.
     if (route === '/api/client') {
       try {
-        return send(200, 'text/plain; charset=utf-8', await bundleClient(mode));
+        lastClient = await bundleClient(mode);
+        return send(200, 'text/plain; charset=utf-8', lastClient);
       } catch (error) {
         console.error(`[client build] ${error.message}`);
         return send(500, 'text/plain; charset=utf-8', error.message);
+      }
+    }
+
+    // The vendors the last built client names, and the look pack (--pack; the look's own stand-ins without it).
+    if (route === '/api/vendors') {
+      try {
+        const { vendors, pack } = hostSupplies(lastClient ?? await bundleClient(mode), packText);
+        return send(200, 'application/json', JSON.stringify({ vendors, pack }));
+      } catch (error) {
+        return send(500, 'application/json', JSON.stringify({ error: error.message }));
       }
     }
 

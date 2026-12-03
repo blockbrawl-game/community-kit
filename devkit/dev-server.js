@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { bundleClient, bundleServer, communityRoot, loadMode } from './build.js';
+import { hostSupplies, loadPackOption } from './host.js';
 import { pathToFileURL } from 'node:url';
 import { MatchHost, devPlayers } from './match.js';
 import { ModeError } from './sandbox.js';
@@ -24,8 +25,10 @@ const MIME = {
   '.woff2': 'font/woff2',
 };
 
-export async function startDevServer({ modeName, port = 5173, host: listenHost = '127.0.0.1', playerCount, seed, bots = 0, botDelayMs = 700 }) {
+export async function startDevServer({ modeName, port = 5173, host: listenHost = '127.0.0.1', playerCount, seed, bots = 0, botDelayMs = 700, pack }) {
   const mode = await loadMode(modeName);
+  const packText = loadPackOption(pack);
+  let lastClient = null;
   const { manifest } = mode;
   const count = Math.min(manifest.players.max, Math.max(manifest.players.min, playerCount ?? 2));
   const players = devPlayers(count);
@@ -225,12 +228,23 @@ export async function startDevServer({ modeName, port = 5173, host: listenHost =
     if (route === '/api/client') {
       try {
         const html = await bundleClient(mode);
+        lastClient = html;
         res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
         return res.end(html);
       } catch (error) {
         console.error(`[client build] ${error.message}`);
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
         return res.end(error.message);
+      }
+    }
+
+    // The vendors the last built client names, and the look pack (--pack; the look's own stand-ins without it).
+    if (route === '/api/vendors') {
+      try {
+        const { vendors, pack } = hostSupplies(lastClient ?? await bundleClient(mode), packText);
+        return json(200, { vendors, pack });
+      } catch (error) {
+        return json(500, { error: error.message });
       }
     }
 

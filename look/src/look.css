@@ -1,0 +1,47 @@
+/* The look's HUD classes. Every picture comes from the pack through custom properties that look.start() sets:
+   --bb-img-<name> (the image), --bb-slice-<name> (its 9-slice insets) and --bb-border-<name> (the drawn border
+   widths), with <name> as in look/names.json and dots as dashes. docs/look.md lists them. */
+:root { --bb-font: MyBloque, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+.bb-font { font-family: var(--bb-font); }
+/* The game's lettering: MyBloque with a black outline and a soft drop. */
+.bb-outline, .bb-btn { color: #fff; -webkit-text-stroke: 0.2em #000; paint-order: stroke fill; text-shadow: 0 0.12em 0 rgba(0,0,0,.5); }
+
+.bb-btn { position: relative; display: inline-grid; place-items: center; min-width: 92px; height: 50px; padding: 0 12px 9px;
+          font: 400 15px/1.15 var(--bb-font); white-space: nowrap; background: none; cursor: pointer; border: 0 solid transparent;
+          border-image: var(--bb-img-ui-button-yellow) var(--bb-slice-ui-button-yellow) fill / var(--bb-border-ui-button-yellow);
+          transition: transform .08s, filter .15s; -webkit-tap-highlight-color: transparent; }
+.bb-btn--green { border-image: var(--bb-img-ui-button-green) var(--bb-slice-ui-button-green) fill / var(--bb-border-ui-button-green); }
+.bb-btn--blue { border-image: var(--bb-img-ui-button-blue) var(--bb-slice-ui-button-blue) fill / var(--bb-border-ui-button-blue); }
+.bb-btn--red { border-image: var(--bb-img-ui-button-red) var(--bb-slice-ui-button-red) fill / var(--bb-border-ui-button-red); }
+.bb-btn--gray, .bb-btn:disabled { border-image: var(--bb-img-ui-button-gray) var(--bb-slice-ui-button-gray) fill / var(--bb-border-ui-button-gray); }
+.bb-btn:disabled { color: #c9cbd6; cursor: default; }
+.bb-btn:hover:enabled { filter: brightness(1.08); }
+.bb-btn:active:enabled { transform: translateY(2px) scale(.97); }
+/* A square button for one icon: <button class="bb-btn bb-btn--square"><i class="bb-icon bb-icon--close"></i></button> */
+.bb-btn--square { min-width: 0; width: 44px; height: 44px; padding: 0 0 6px;
+                  border-image: var(--bb-img-ui-button-square) var(--bb-slice-ui-button-square) fill / var(--bb-border-ui-button-square); }
+
+.bb-popup { border: 0 solid transparent; padding: 12px 18px 18px;
+            border-image: var(--bb-img-ui-popup) var(--bb-slice-ui-popup) fill / var(--bb-border-ui-popup); }
+.bb-panel { border: 0 solid transparent; padding: 12px; color: #1b2754;
+            border-image: var(--bb-img-ui-panel) var(--bb-slice-ui-panel) fill / var(--bb-border-ui-panel); }
+.bb-card { border: 0 solid transparent; border-image: var(--bb-img-ui-card) var(--bb-slice-ui-card) fill / var(--bb-border-ui-card); }
+.bb-card--focus { border-image: var(--bb-img-ui-card-focus) var(--bb-slice-ui-card-focus) fill / var(--bb-border-ui-card-focus); }
+.bb-pill { display: inline-block; padding: 2px 12px; border: 0 solid transparent;
+           border-image: var(--bb-img-ui-pill) var(--bb-slice-ui-pill) fill / var(--bb-border-ui-pill); }
+.bb-input { font: 400 15px/1.2 var(--bb-font); color: #1b2754; padding: 8px 12px; background: none; outline: none; border: 0 solid transparent;
+            border-image: var(--bb-img-ui-input) var(--bb-slice-ui-input) fill / var(--bb-border-ui-input); }
+/* A bar: <div class="bb-bar"><i style="width: 40%"></i></div> */
+.bb-bar { position: relative; height: 22px; border: 0 solid transparent;
+          border-image: var(--bb-img-ui-bar-bg) var(--bb-slice-ui-bar-bg) fill / var(--bb-border-ui-bar-bg); }
+.bb-bar > i { position: absolute; left: 3px; top: 3px; bottom: 5px; max-width: calc(100% - 6px); border: 0 solid transparent;
+              border-image: var(--bb-img-ui-bar-fill) var(--bb-slice-ui-bar-fill) fill / var(--bb-border-ui-bar-fill); transition: width .2s; }
+.bb-avatar { position: relative; display: inline-block; width: 48px; height: 50px; background: var(--bb-img-ui-avatar-ring) center / contain no-repeat; }
+.bb-divider { display: flex; align-items: center; gap: 8px; }
+.bb-divider::before, .bb-divider::after { content: ''; flex: 1; height: 13px; background: center / 100% 100% no-repeat; }
+.bb-divider::before { background-image: var(--bb-img-ui-divider-left); }
+.bb-divider::after { background-image: var(--bb-img-ui-divider-right); }
+
+/* An icon: <i class="bb-icon bb-icon--settings"></i>. look.start() adds one .bb-icon--<name> per icon and ability. */
+.bb-icon { display: inline-block; flex: none; width: 1.6em; height: 1.6em; vertical-align: middle; background: center / contain no-repeat; }

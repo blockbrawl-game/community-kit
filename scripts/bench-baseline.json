@@ -17,6 +17,9 @@
       "bytesPerSecond": 1439
     }
   },
+  "look-gallery": {
+    "offline": true
+  },
   "stack-race": {
     "maxCallUnits": 5555,
     "unitsPerSecond": 166144,

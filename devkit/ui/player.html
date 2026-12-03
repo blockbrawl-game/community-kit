@@ -33,6 +33,8 @@ if (!clientResponse.ok) {
   show(`Client build failed: ${modeHtml}`);
   throw new Error(modeHtml);
 }
+// The vendors the document names (PixiJS, the look) and the look pack: the dev server supplies them, as the game does.
+const { vendors, pack } = await (await fetch('/api/vendors')).json();
 
 function report() {
   if (parent !== window) parent.postMessage({ bbDev: 'stat', playerId, lastSeq: shell.lastSeq, ...stats }, location.origin);
@@ -65,6 +67,8 @@ try {
 const shell = createShell({
   frame: document.getElementById('mode'),
   modeHtml,
+  vendors,
+  pack,
   transport,
   onEvent(event, detail) {
     if (event === 'blocked') { stats.aborted = true; show(`Mode blocked: ${detail.reason}`); }

@@ -20,7 +20,7 @@ Requires Node 20 or newer. In an empty folder:
 ```bash
 npm init -y
 npm pkg set type=module
-npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.8.0/blockbrawl-game-community-kit-0.8.0.tgz
+npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.11.0/blockbrawl-game-community-kit-0.11.0.tgz
 npx brawl-modes new my-mode --template turn
 npx brawl-modes check my-mode
 npx brawl-modes dev my-mode
@@ -103,6 +103,8 @@ Start with `brawl-modes new`. Every example has a README saying what it teaches.
 - [Prediction](docs/prediction.md): making fast-paced modes feel instant.
 - [Limits and testing](docs/limits.md): the sandbox rules and what `brawl-modes test` checks.
 - [Rendering](docs/rendering.md): PixiJS from the kit, rendering on demand and keeping phones cool.
+- [The look](docs/look.md): the game's themes, cosmetics, tiles, buttons, icons and font for your mode.
+- [Vendors](docs/vendors.md): the shared libraries (PixiJS, the look) the host supplies instead of your client carrying them.
 - [Benchmark](docs/benchmark.md): work units, the server's two performance gates, and how to get under them.
 - [Offline modes](docs/offline-modes.md): single-player modes with no server.
 - [The store listing](docs/listing.md): name, tagline, description, tags and thumbnail.

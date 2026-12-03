@@ -25,6 +25,27 @@ re-approved with the new kit. Every entry below says whether build output change
 
 **Work units.** `bench` numbers are part of the contract too: an entry says when they change.
 
+## 0.11.0
+
+Shared libraries and the game's look.
+
+- **Vendors** (`docs/vendors.md`). PixiJS is no longer bundled into a mode's client. The build points
+  `@blockbrawl/mode-sdk/pixi` at `vendors/pixi@8.23.0.js` and names it in a `bb-vendors` meta tag after the doctype;
+  the host puts the vendor scripts into the frame. A Pixi mode's client is about 930 KB smaller, and vendors do not
+  count towards the 5 MB budget. Mode code does not change. `sdk/pixi.js` is gone (its types stay in `sdk/pixi.d.ts`).
+- **The look** (`docs/look.md`): `@blockbrawl/mode-sdk/look` (themes, the player's cosmetics, tile styles, boards, HUD
+  classes such as `.bb-btn` and `.bb-popup`, icons, the MyBloque font) and `@blockbrawl/mode-sdk/look-pixi` (tile and
+  board textures, glyph atlas, particles, tweens, the winter scene), both vendors. Its images come from a **pack** the
+  host supplies; the kit's stand-ins (`look/default`) have every image name at the game art's size. New example mode
+  `look-gallery`.
+- **Shell**: `createShell` and `createOfflineShell` take `vendors` (scripts) and `pack` (JSON text); `vendorsOf(html)`
+  reads a document's vendors and `modeDocument` builds the frame's document.
+- **CLI**: `brawl-modes pack <dir>` builds and checks a look pack; `dev --pack <dir>` plays a mode with one;
+  `build` prints the vendors a client names. New schema `schema/pack.schema.json`.
+
+**Build output changed** for modes that import `@blockbrawl/mode-sdk/pixi`: their client hashes change, and a host
+must supply the vendors they name. Other modes' builds are unchanged. Server bundles and bench numbers are unchanged.
+
 ## 0.10.0
 
 Matches of up to 20 players.

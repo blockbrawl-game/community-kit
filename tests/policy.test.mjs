@@ -44,11 +44,12 @@ test('network, eval and workers are refused in client files too', async (t) => {
   assert.equal(problems.length, 2, problems.join('\n'));
 });
 
-test('the kit PixiJS build bundles into a mode client', async (t) => {
+test('the kit PixiJS is a vendor: named in the client, not bundled into it', async (t) => {
   const dir = await turnMode(t);
   await writeFile(path.join(dir, 'client', 'gfx.js'), "import { Application } from '@blockbrawl/mode-sdk/pixi';\nexport const make = () => new Application();\n");
   await appendFile(path.join(dir, 'client', 'index.html'), '<script type="module">import { make } from "./gfx.js"; globalThis.__make = make;</script>\n');
   const html = await bundleClient(await loadMode(dir));
-  assert.match(html, /PixiJS 8\.\d+\.\d+/);
+  assert.doesNotMatch(html, /PixiJS 8\.\d+\.\d+/);
+  assert.match(html, /^<!doctype html><meta name="bb-vendors" content="pixi@8\.\d+\.\d+">/i);
   assert.deepEqual(await checkPolicy(await loadMode(dir)), []);
 });

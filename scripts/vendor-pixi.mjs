@@ -1,37 +1,22 @@
-// Builds sdk/pixi.js: PixiJS bundled into one ES module that works inside the mode frame.
+// Builds vendors/pixi@<version>.js: PixiJS as a vendor script that works inside the mode frame.
 //
 // The mode frame's CSP has no 'unsafe-eval', so the bundle includes pixi.js/unsafe-eval, which replaces Pixi's
 // generated functions with plain ones. Everything Pixi loads lazily is bundled in, so it never fetches code.
-// The output is checked in: modes import it as '@blockbrawl/mode-sdk/pixi', it is part of every mode client that
-// imports it, and so of that client's hash. Rebuild only with a deliberate version bump (see CHANGELOG.md):
+// Modes import it as '@blockbrawl/mode-sdk/pixi'; the build points that import at the vendor instead of bundling it
+// (docs/vendors.md). Rebuild only with a deliberate version bump (see CHANGELOG.md), then rebuild the look vendors,
+// which name it:
 //
-//   npm i -D --save-exact pixi.js@<version> && node scripts/vendor-pixi.mjs
-import { build } from 'esbuild';
-import { readFileSync, writeFileSync } from 'node:fs';
+//   npm i -D --save-exact pixi.js@<version> && node scripts/vendor-pixi.mjs && node scripts/vendor-look.mjs
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { root, writeVendor } from './vendor.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { version } = JSON.parse(readFileSync(path.join(root, 'node_modules/pixi.js/package.json'), 'utf8'));
-
-const result = await build({
-  stdin: {
-    contents: "import 'pixi.js/unsafe-eval';\nexport * from 'pixi.js';\n",
-    resolveDir: root,
-    sourcefile: 'pixi-entry.js',
-  },
-  absWorkingDir: root,
-  bundle: true,
-  write: false,
-  format: 'esm',
-  platform: 'browser',
-  target: 'es2022',
-  minify: true,
-  legalComments: 'none',
-  logLevel: 'warning',
-});
-
 const license = readFileSync(path.join(root, 'node_modules/pixi.js/LICENSE'), 'utf8').trim();
-const header = `/*! PixiJS ${version} with pixi.js/unsafe-eval, bundled for BlockBrawl mode clients by scripts/vendor-pixi.mjs.\n${license}\n*/\n`;
-writeFileSync(path.join(root, 'sdk/pixi.js'), header + result.outputFiles[0].text);
-console.log(`sdk/pixi.js: PixiJS ${version}, ${(header.length + result.outputFiles[0].text.length) / 1024 | 0} KB`);
+
+await writeVendor({
+  id: `pixi@${version}`,
+  specifier: '@blockbrawl/mode-sdk/pixi',
+  contents: "import 'pixi.js/unsafe-eval';\nexport * from 'pixi.js';\n",
+  header: `/*! PixiJS ${version} with pixi.js/unsafe-eval, a vendor for BlockBrawl mode clients (scripts/vendor-pixi.mjs).\n${license}\n*/\n`,
+});

@@ -6,20 +6,22 @@ gets hot. This page is the advice that review applies when it plays your mode.
 
 ## PixiJS from the kit
 
-The kit ships a build of [PixiJS](https://pixijs.com) 8.22 that works inside the mode frame (whose content security
+The kit ships a build of [PixiJS](https://pixijs.com) 8.23 that works inside the mode frame (whose content security
 policy has no `'unsafe-eval'`; the build includes `pixi.js/unsafe-eval`):
 
 ```js
 import { Application, Container, Sprite, Texture } from '@blockbrawl/mode-sdk/pixi';
 ```
 
-- It is bundled into your client like any import: about 910 KB of the 5 MB client budget. Import it once.
+- It is a vendor ([vendors.md](vendors.md)): your client names it and the host supplies it, so it costs nothing of
+  the 5 MB client budget, and every mode in the game shares one copy.
 - It is the same file for every mode, built by the kit (`scripts/vendor-pixi.mjs`) and not searched by the source
   policy. Do not copy another Pixi build into your mode: it would be your code to review, and it would fail the
   policy (it contains network and worker code paths).
 - Do not use `Assets.load` with URLs: the frame has no network. Make textures from canvases
   (`Texture.from(canvas)`) or from imported images (`import url from './tile.png'` gives a data URI).
-- For editor types, add `pixi.js@8.22.0` as a dev dependency of your workspace.
+- For editor types, add `pixi.js@8.23.0` as a dev dependency of your workspace.
+- For the game's own look in Pixi (tile and board textures, particles, the winter scene), see [look.md](look.md).
 
 The BlockBrawl modes in the game repository (`community/shared/blockbrawl/client/`) are a complete example: board,
 drag and drop, particles, themes.
@@ -77,4 +79,4 @@ seasonal look or a player's cosmetic is a different object, not a different buil
 | Busy (clears, explosions) | 60 fps on a mid-range phone, no frame over 33 ms on a low-end one |
 | Live particles | a few hundred at most |
 | Ambient effects | at most 30 fps, a few dozen sprites |
-| Client size | under 5 MB (the hard limit); Pixi is about 1 MB of it |
+| Client size | under 5 MB (the hard limit); vendors such as Pixi do not count |

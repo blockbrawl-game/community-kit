@@ -6,6 +6,7 @@ import os from 'node:os';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vendorMeta, vendorStubPlugin, withRequires } from './vendors.js';
 
 export const communityRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const limits = JSON.parse(await readFile(path.join(communityRoot, 'runtime', 'limits.json'), 'utf8'));
@@ -186,9 +187,10 @@ function localFile(clientDir, modeDir, reference) {
 }
 
 /**
- * Builds the mode client into one self-contained HTML document: module scripts are bundled and
- * inlined, stylesheets are inlined, and imported assets become data URIs. The mode frame has no
- * network access at all, so this document is everything the client will ever have.
+ * Builds the mode client into one HTML document: module scripts are bundled and inlined, stylesheets are inlined,
+ * and imported assets become data URIs. The mode frame has no network access at all, so this document is everything
+ * the client will ever have, except its vendors: the kit's libraries it imports (PixiJS, the look) are not bundled.
+ * The document names them in a `bb-vendors` meta tag, and the host puts them into the frame (devkit/vendors.js).
  */
 export function bundleClient(mode) {
   return inBuildRoot(mode, (m, root) => bundleClientIn(m, root));
@@ -206,6 +208,7 @@ async function bundleClientIn(mode, root) {
     html = html.replace(tag, () => `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`);
   }
 
+  const used = new Set();
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (const [whole, attrs, body] of scripts) {
     const src = attribute(attrs, 'src');
@@ -224,6 +227,7 @@ async function bundleClientIn(mode, root) {
         target: 'es2022',
         alias: { '@blockbrawl/mode-sdk': path.join(root, 'sdk') },
         loader: ASSET_LOADERS,
+        plugins: [vendorStubPlugin(used)],
         logLevel: 'silent',
       });
       code = result.outputFiles[0].text;
@@ -235,5 +239,8 @@ async function bundleClientIn(mode, root) {
     const open = isModule ? '<script type="module">' : '<script>';
     html = html.replace(whole, () => `${open}\n${code.replace(/<\/script/gi, '<\\/script')}</script>`);
   }
-  return html;
+  if (used.size === 0) return html;
+  // The meta goes right after the doctype, where the host looks for it.
+  const doctype = /^\s*<!doctype[^>]*>/i.exec(html)?.[0] ?? '';
+  return doctype + vendorMeta(withRequires([...used].sort())) + html.slice(doctype.length);
 }

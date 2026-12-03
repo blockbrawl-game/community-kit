@@ -24,9 +24,11 @@ const MODE_CSP = [
  * @param {string} options.modeHtml the mode's built, self-contained client document
  * @param {{ send(msg: object): void, onMessage: Function|null, onOpen: Function|null, onClose: Function|null, connect(): void, close(): void }} options.transport
  * @param {(event: string, detail?: object) => void} [options.onEvent] 'sync' | 'gap' | 'result' | 'aborted' | 'exit' | 'open' | 'close' | 'blocked'
+ * @param {string[]} [options.vendors] the scripts of the vendors the document names (vendorsOf), in that order
+ * @param {string|null} [options.pack] the look pack's JSON, for modes that use the look
  */
-export function createShell({ frame, modeHtml, transport, onEvent = () => {} }) {
-  return createFrame({ frame, modeHtml, transport, onEvent });
+export function createShell({ frame, modeHtml, transport, onEvent = () => {}, vendors = [], pack = null }) {
+  return createFrame({ frame, modeHtml, transport, onEvent, vendors, pack });
 }
 
 /**
@@ -39,12 +41,36 @@ export function createShell({ frame, modeHtml, transport, onEvent = () => {} }) 
  * @param {string} options.modeHtml
  * @param {{ modeId: string, version: string, you: string, players: { id: string, name: string, isBot: boolean }[] }} options.info
  * @param {(event: string, detail?: object) => void} [options.onEvent] 'sync' | 'result' | 'exit' | 'blocked'
+ * @param {string[]} [options.vendors]
+ * @param {string|null} [options.pack]
  */
-export function createOfflineShell({ frame, modeHtml, info, onEvent = () => {} }) {
-  return createFrame({ frame, modeHtml, offlineInfo: info, onEvent });
+export function createOfflineShell({ frame, modeHtml, info, onEvent = () => {}, vendors = [], pack = null }) {
+  return createFrame({ frame, modeHtml, offlineInfo: info, onEvent, vendors, pack });
 }
 
-function createFrame({ frame, modeHtml, transport = null, offlineInfo = null, onEvent }) {
+/**
+ * The vendors a mode document names (its `bb-vendors` meta, written by the dev kit's build), in the order they must
+ * run: `<name>@<version>` ids. The host looks each one up in its own approved copies and passes their scripts as
+ * `vendors`. A document built without vendors names none.
+ */
+export function vendorsOf(html) {
+  const match = /<meta\s+name="bb-vendors"\s+content="([^"]*)"\s*>/i.exec(html);
+  if (!match) return [];
+  return match[1].split(/\s+/).filter((id) => /^[a-z][a-z0-9-]{1,31}@\d+\.\d+\.\d+$/.test(id));
+}
+
+/**
+ * The frame's document: the policy first, ahead of anything the mode wrote, so the mode cannot comment it out; then
+ * the look pack (data, never run) and the vendor scripts, so both are there before the mode's own code starts.
+ */
+export function modeDocument(modeHtml, { vendors = [], pack = null } = {}) {
+  const packTag = pack ? `<script type="application/json" id="bb-look-pack">${pack.replace(/</g, '\\u003c')}</script>` : '';
+  const vendorTags = vendors.map((code) => `<script>${code.replace(/<\/script/gi, '<\\/script')}</script>`).join('');
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${MODE_CSP}">${packTag}${vendorTags}` +
+    modeHtml.replace(/^\s*<!doctype[^>]*>/i, '');
+}
+
+function createFrame({ frame, modeHtml, transport = null, offlineInfo = null, onEvent, vendors = [], pack = null }) {
   let lastSeq = -1;
   let awaitingSync = true;
   let frameReady = false;
@@ -54,9 +80,7 @@ function createFrame({ frame, modeHtml, transport = null, offlineInfo = null, on
 
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.setAttribute('referrerpolicy', 'no-referrer');
-  // The policy goes first, ahead of anything the mode wrote, so the mode cannot comment it out.
-  frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${MODE_CSP}">` +
-    modeHtml.replace(/^\s*<!doctype[^>]*>/i, '');
+  frame.srcdoc = modeDocument(modeHtml, { vendors, pack });
 
   // A sandboxed frame can still navigate itself, which would be a way to send data out in a URL.
   // The mode document never needs to navigate, so a second load means it tried: shut it down.

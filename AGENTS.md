@@ -15,7 +15,9 @@ In this repository `npx brawl-modes <command>` is `node devkit/cli.js <command>`
 
 | Path | What it is | Who uses it |
 |---|---|---|
-| `sdk/` | `server.js` (`defineMode`, `reject`), `client.js` (`connect`), `offline.js` (`connectOffline`), `types.d.ts`, `pixi.js` (PixiJS, built by `scripts/vendor-pixi.mjs`; never edit by hand) | Mode code, bundled into every mode that imports it |
+| `sdk/` | `server.js` (`defineMode`, `reject`), `client.js` (`connect`), `offline.js` (`connectOffline`), `types.d.ts`, and the editor types of the vendors (`pixi.d.ts`, `look.d.ts`, `look-pixi.d.ts`) | Mode code, bundled into every mode that imports it |
+| `vendors/` | The vendors: PixiJS and the look as scripts the host puts into the frame, with `vendors.json` (files and sha256). Built by `scripts/vendor-pixi.mjs` and `scripts/vendor-look.mjs`; never edit by hand (`docs/vendors.md`) | Hosts; modes import them by their `@blockbrawl/mode-sdk/...` paths |
+| `look/` | The look's source (`src/`), its image names (`names.json`) and the stand-in pack (`default/`, made by `scripts/look-standins.mjs`) (`docs/look.md`) | `scripts/vendor-look.mjs`, `brawl-modes pack` |
 | `runtime/` | `prelude.js` (the sandbox side of the server runtime) and `limits.json` (every limit) | Embedded by the game server; changing them changes the server |
 | `shell/` | The play page that hosts a mode frame | Embedded by the game gateway |
 | `devkit/` | The `brawl-modes` CLI: `new`, `dev`, `test`, `bench`, `check`, `build`, `publish`, `status` | Creators and the review server |
@@ -23,7 +25,7 @@ In this repository `npx brawl-modes <command>` is `node devkit/cli.js <command>`
 | `schema/mode.schema.json` | JSON schema of `mode.json` | Editors; must agree with `validateManifest` in `devkit/build.js` |
 | `modes/` | The example modes, which are also the reference for the docs | Everyone |
 | `devkit/fixtures/` | Broken modes that each must fail one check | Tests |
-| `scripts/` | `check-modes.mjs` and `bench-baseline.json` | CI |
+| `scripts/` | `check-modes.mjs` and `bench-baseline.json`; the vendor builds (`vendor.mjs`, `vendor-pixi.mjs`, `vendor-look.mjs`, `look-standins.mjs`) | CI, kit maintainers |
 | `tests/` | node:test unit tests | CI |
 
 ## Commands
@@ -39,6 +41,9 @@ node devkit/cli.js check duel-lite             # one mode
 
 ## Rules for kit changes
 
+- **Vendors are a contract too.** A released vendor id (`pixi@8.23.0`, `look@1.0.0`) never changes: the game approves
+  its sha256 and keeps it for the modes built with it. A change to `look/` is a new `LOOK_VERSION` in
+  `scripts/vendor-look.mjs`; a new Pixi is a new id. `tests/vendors.test.mjs` checks the files against `vendors.json`.
 - **Hashes are a contract.** The game server approves modes by the sha256 of their built bundle and client
   (`id@version` and `id@version#client`). Anything that changes a build output (esbuild version or options, the
   `sdk/` files, `inBuildRoot` in `devkit/build.js`) changes every approved hash. Say so in `CHANGELOG.md`, and

@@ -1,0 +1,318 @@
+{
+  "$comment": "Every image name a look pack may supply. The kit's stand-ins (look/default) have these sizes and 9-slice insets (top, right, bottom, left, in image pixels), and so does the game's pack, so CSS written against one fits the other. docs/look.md.",
+  "format": 1,
+  "images": {
+    "ui.button.yellow": {
+      "w": 67,
+      "h": 177,
+      "purpose": "Main action. Button, 9-slice: the face is the top part, the rest is its lip and shadow. Use with border-image (.bb-btn).",
+      "slice": [
+        27,
+        32,
+        146,
+        31
+      ]
+    },
+    "ui.button.green": {
+      "w": 68,
+      "h": 179,
+      "purpose": "Confirm, continue. Button, 9-slice: the face is the top part, the rest is its lip and shadow. Use with border-image (.bb-btn).",
+      "slice": [
+        28,
+        32,
+        147,
+        32
+      ]
+    },
+    "ui.button.blue": {
+      "w": 64,
+      "h": 175,
+      "purpose": "Secondary action. Button, 9-slice: the face is the top part, the rest is its lip and shadow. Use with border-image (.bb-btn).",
+      "slice": [
+        31,
+        31,
+        143,
+        32
+      ]
+    },
+    "ui.button.gray": {
+      "w": 68,
+      "h": 179,
+      "purpose": "Disabled or neutral. Button, 9-slice: the face is the top part, the rest is its lip and shadow. Use with border-image (.bb-btn).",
+      "slice": [
+        33,
+        32,
+        142,
+        32
+      ]
+    },
+    "ui.button.red": {
+      "w": 64,
+      "h": 175,
+      "purpose": "Leave, danger. Button, 9-slice: the face is the top part, the rest is its lip and shadow. Use with border-image (.bb-btn).",
+      "slice": [
+        32,
+        32,
+        142,
+        31
+      ]
+    },
+    "ui.button.square": {
+      "w": 53,
+      "h": 100,
+      "purpose": "Square icon button (settings, close), 9-slice.",
+      "slice": [
+        50,
+        26,
+        49,
+        26
+      ]
+    },
+    "ui.popup": {
+      "w": 56,
+      "h": 68,
+      "purpose": "Dialog and toast frame, 9-slice (.bb-popup).",
+      "slice": [
+        25,
+        26,
+        39,
+        26
+      ]
+    },
+    "ui.panel": {
+      "w": 67,
+      "h": 67,
+      "purpose": "Plain rounded panel, white so a tint colours it, 9-slice (.bb-panel).",
+      "slice": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "ui.card": {
+      "w": 72,
+      "h": 89,
+      "purpose": "Card frame (a hand card, an ability), 9-slice.",
+      "slice": [
+        34,
+        34,
+        51,
+        34
+      ]
+    },
+    "ui.card.focus": {
+      "w": 109,
+      "h": 105,
+      "purpose": "Card frame when selected, 9-slice.",
+      "slice": [
+        51,
+        53,
+        50,
+        52
+      ]
+    },
+    "ui.card.glow": {
+      "w": 154,
+      "h": 149,
+      "purpose": "Glow behind a card that can be played, 9-slice.",
+      "slice": [
+        73,
+        75,
+        72,
+        75
+      ]
+    },
+    "ui.pill": {
+      "w": 35,
+      "h": 64,
+      "purpose": "Small dark pill behind a number (round, score), 9-slice.",
+      "slice": [
+        0,
+        15,
+        0,
+        15
+      ]
+    },
+    "ui.bar.bg": {
+      "w": 38,
+      "h": 46,
+      "purpose": "Progress bar track, 9-slice.",
+      "slice": [
+        19,
+        19,
+        26,
+        18
+      ]
+    },
+    "ui.bar.fill": {
+      "w": 35,
+      "h": 67,
+      "purpose": "Progress bar fill, 9-slice.",
+      "slice": [
+        0,
+        18,
+        0,
+        16
+      ]
+    },
+    "ui.input": {
+      "w": 50,
+      "h": 57,
+      "purpose": "Text field, 9-slice.",
+      "slice": [
+        27,
+        25,
+        29,
+        24
+      ]
+    },
+    "ui.avatar-ring": {
+      "w": 96,
+      "h": 100,
+      "purpose": "Ring around a player's avatar."
+    },
+    "ui.divider.left": {
+      "w": 30,
+      "h": 26,
+      "purpose": "Title divider, left end; the line stretches to the right, 9-slice.",
+      "slice": [
+        0,
+        29,
+        0,
+        1
+      ]
+    },
+    "ui.divider.right": {
+      "w": 30,
+      "h": 26,
+      "purpose": "Title divider, right end; the line stretches to the left, 9-slice.",
+      "slice": [
+        0,
+        1,
+        0,
+        29
+      ]
+    },
+    "icon.settings": {
+      "w": 75,
+      "h": 79,
+      "purpose": "Settings (gear)."
+    },
+    "icon.close": {
+      "w": 49,
+      "h": 53,
+      "purpose": "Close (a cross)."
+    },
+    "icon.search": {
+      "w": 64,
+      "h": 67,
+      "purpose": "Search."
+    },
+    "icon.star": {
+      "w": 128,
+      "h": 128,
+      "purpose": "Star."
+    },
+    "icon.heart": {
+      "w": 128,
+      "h": 128,
+      "purpose": "Heart, a life."
+    },
+    "icon.trophy": {
+      "w": 96,
+      "h": 81,
+      "purpose": "Trophy, a win or a best score."
+    },
+    "icon.crown": {
+      "w": 92,
+      "h": 101,
+      "purpose": "Crown, the winner."
+    },
+    "icon.vs": {
+      "w": 72,
+      "h": 77,
+      "purpose": "Versus."
+    },
+    "icon.gold": {
+      "w": 76,
+      "h": 83,
+      "purpose": "Gold coin."
+    },
+    "icon.mana": {
+      "w": 102,
+      "h": 102,
+      "purpose": "Mana drop."
+    },
+    "icon.friends": {
+      "w": 128,
+      "h": 128,
+      "purpose": "Friends."
+    },
+    "icon.ranking": {
+      "w": 87,
+      "h": 89,
+      "purpose": "Ranking."
+    },
+    "icon.shop": {
+      "w": 131,
+      "h": 132,
+      "purpose": "Shop."
+    },
+    "icon.mission": {
+      "w": 102,
+      "h": 107,
+      "purpose": "Mission, a task."
+    },
+    "icon.home": {
+      "w": 146,
+      "h": 135,
+      "purpose": "Home."
+    },
+    "icon.globe": {
+      "w": 128,
+      "h": 128,
+      "purpose": "World, online."
+    },
+    "icon.game": {
+      "w": 128,
+      "h": 128,
+      "purpose": "Game, play."
+    },
+    "icon.profile": {
+      "w": 104,
+      "h": 108,
+      "purpose": "Profile, a player."
+    },
+    "ability.bomber": {
+      "w": 128,
+      "h": 128,
+      "purpose": "BlockBrawl's Bomber ability icon."
+    },
+    "ability.builder": {
+      "w": 128,
+      "h": 128,
+      "purpose": "BlockBrawl's Builder ability icon."
+    },
+    "ability.lock": {
+      "w": 128,
+      "h": 128,
+      "purpose": "BlockBrawl's Lock ability icon."
+    },
+    "ability.weld": {
+      "w": 128,
+      "h": 128,
+      "purpose": "BlockBrawl's Weld ability icon."
+    },
+    "ability.architect": {
+      "w": 160,
+      "h": 160,
+      "purpose": "BlockBrawl's Architect ability icon."
+    },
+    "ability.trap": {
+      "w": 66,
+      "h": 76,
+      "purpose": "BlockBrawl's Trap ability icon."
+    }
+  }
+}
