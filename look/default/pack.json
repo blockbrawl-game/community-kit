@@ -1,0 +1,35 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "$comment": "The kit's own pack: stand-in art for every image name, the two base themes and one example cosmetic per slot. The look vendor carries it; a host's pack replaces it name by name (docs/look.md).",
+  "format": 1,
+  "name": "default",
+  "version": "1.0.0",
+  "images": "*",
+  "themes": {
+    "classic": {
+      "name": "Classic",
+      "background": ["#4a67ac", "#4a67ac"],
+      "board": { "tint": 16777215 },
+      "shadow": { "alpha": 0.35, "offset": 0.1 },
+      "palette": ["#cc2c34", "#2fae44", "#2db6e8", "#3554d6", "#8a52d6", "#ee7a26", "#ea6590", "#f2b72e", "#ddc196", "#a8532c"],
+      "hud": { "text": "#ffffff", "dim": "#d5def5", "accent": "#ffd23f", "card": "rgba(20,30,70,0.35)" },
+      "fx": { "particle": "square", "burst": 10, "shake": 6, "ambient": null }
+    },
+    "winter": {
+      "name": "Winter",
+      "background": ["#2c4a7e", "#0e1d3a"],
+      "board": { "tint": 13625087 },
+      "shadow": { "alpha": 0.3, "offset": 0.1 },
+      "palette": ["#cc2c34", "#2fae44", "#2db6e8", "#3554d6", "#8a52d6", "#ee7a26", "#ea6590", "#f2b72e", "#ddc196", "#a8532c"],
+      "hud": { "text": "#f4fbff", "dim": "#b9d2ee", "accent": "#ff5d6c", "card": "rgba(255,255,255,0.10)" },
+      "snowCaps": true,
+      "fx": { "particle": "flake", "burst": 12, "shake": 5, "shards": true, "ambient": { "kind": "winter" } }
+    }
+  },
+  "cosmetics": {
+    "board": { "board_wood": { "rim": "#4a2c17", "bed": "#6b4426", "light": "#a87545", "dark": "#8f5f36" } },
+    "background": { "bg_midnight": { "background": ["#1a1d2e", "#05060b"], "hud": { "text": "#f2f3ff", "dim": "#a7abc9", "accent": "#ffd23f", "card": "rgba(255,255,255,0.08)" } } },
+    "block": { "block_neon": { "style": "glow", "palette": ["#ff3355", "#39ff6a", "#2ee6ff", "#4d7bff", "#c04dff", "#ff8a1f", "#ff4fd8", "#ffe500", "#f5f0d0", "#ff6b3d"] } },
+    "effect": { "fx_stars": { "particle": "star", "burst": 8, "rise": true } }
+  }
+}

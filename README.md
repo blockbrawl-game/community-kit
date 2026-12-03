@@ -20,19 +20,19 @@ Requires Node 20 or newer. In an empty folder:
 ```bash
 npm init -y
 npm pkg set type=module
-npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.8.0/blockbrawl-game-community-kit-0.8.0.tgz
+npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.11.0/blockbrawl-game-community-kit-0.11.0.tgz
 npx brawl-modes new my-mode --template turn
 npx brawl-modes check my-mode
 npx brawl-modes dev my-mode
 ```
 
-`new` creates `modes/my-mode/` from a template (`turn`, `realtime` or `offline`) that already passes `check`,
+`new` creates `modes/my-mode/` as a copy of a reference mode (`turn`, `realtime` or `solo`) that already passes `check`,
 plus `AGENTS.md`, `CLAUDE.md` and `jsconfig.json` for your assistant and editor. The full walkthrough is
 [docs/getting-started.md](docs/getting-started.md).
 
 | Command | What it does |
 | --- | --- |
-| `brawl-modes new <id> [--template turn\|realtime\|offline]` | A new mode that passes `check` as generated |
+| `brawl-modes new <id> [--template turn\|realtime\|solo]` | A new mode that passes `check` as generated |
 | `brawl-modes dev <mode> [--players N] [--bots N] [--host 0.0.0.0]` | Plays the mode in the browser: every player side by side, latency and packet-drop sliders, a message log and the live server state. `--bots` lets the mode's fuzz generator play the last N seats; `--host 0.0.0.0` lets a phone on your network open one player's view |
 | `brawl-modes test <mode>` | Fuzz, sync, determinism, hydration and size checks |
 | `brawl-modes bench <mode>` | Server cost in work units, the same on every machine, against the server's gates |
@@ -68,14 +68,12 @@ node devkit/cli.js dev duel-lite  # npx brawl-modes ... is node devkit/cli.js ..
 | `runtime/` | The sandbox prelude and limits shared by the dev kit and the real server |
 | `shell/` | The trusted host page code that wraps a mode client |
 | `devkit/` | The `brawl-modes` command: `new`, `dev`, `test`, `bench`, `check`, `build` |
-| `templates/` | The `turn`, `realtime` and `offline` templates and the workspace files `new` writes |
+| `templates/` | The workspace files `new` writes (the templates are the reference modes) |
 | `schema/` | The JSON schema of `mode.json` |
-| `modes/duel-lite/` | Turn-based reference mode: steps, private hands, sync |
-| `modes/stack-race/` | Real-time reference mode: ticking and client prediction |
-| `modes/tap-rush/` | Offline reference mode: no server, the whole game is the client |
-| `modes/tile-frenzy/` | Showcase, load test: 1-8 players grabbing tiles on a shared board, ticked every 50 ms |
-| `modes/trail-clash/` | Showcase, real time: 1-4 light trails moving in time, queued turns, a shrinking arena |
-| `modes/bloom-blocks/` | Showcase, visuals: turn-based placement puzzle for 1-2 players with drag and drop and particle effects |
+| `modes/duel-lite/` | Turn-based reference mode (`--template turn`): steps, private hands, sync |
+| `modes/stack-race/` | Real-time reference mode (`--template realtime`): ticking and client prediction |
+| `modes/tap-rush/` | Solo reference mode (`--template solo`): one player, plays with no connection too, drawn with the look |
+| `devkit/fixtures/tile-frenzy/` | Load test for the bench: 8 players, ticked on every 50 ms slot |
 | `scripts/check-modes.mjs` | The CI gate: `check` on every mode, and bench numbers equal to `scripts/bench-baseline.json` |
 | `docs/` | Guides |
 
@@ -103,8 +101,10 @@ Start with `brawl-modes new`. Every example has a README saying what it teaches.
 - [Prediction](docs/prediction.md): making fast-paced modes feel instant.
 - [Limits and testing](docs/limits.md): the sandbox rules and what `brawl-modes test` checks.
 - [Rendering](docs/rendering.md): PixiJS from the kit, rendering on demand and keeping phones cool.
+- [The look](docs/look.md): the game's themes, cosmetics, tiles, buttons, icons and font for your mode.
+- [Vendors](docs/vendors.md): the shared libraries (PixiJS, the look) the host supplies instead of your client carrying them.
 - [Benchmark](docs/benchmark.md): work units, the server's two performance gates, and how to get under them.
-- [Offline modes](docs/offline-modes.md): single-player modes with no server.
+- [Local play](docs/local-play.md): solo modes that also play on the device with no connection.
 - [The store listing](docs/listing.md): name, tagline, description, tags and thumbnail.
 - [Publishing](docs/publishing.md): submitting a mode with `brawl-modes publish`, and what review does.
 - [Roadmap](docs/roadmap.md): what is coming for mode developers, in order.

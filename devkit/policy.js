@@ -13,6 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { communityRoot } from './build.js';
+import { vendorStubPlugin } from './vendors.js';
 
 const ALWAYS = [
   [/\beval\s*\(/, 'eval'],
@@ -57,6 +58,7 @@ async function importedFiles(dir, entry) {
       platform: 'neutral',
       alias: { '@blockbrawl/mode-sdk': path.join(communityRoot, 'sdk') },
       loader: { '.json': 'json' },
+      plugins: [vendorStubPlugin()],
       logLevel: 'silent',
     });
     return Object.keys(result.metafile.inputs)

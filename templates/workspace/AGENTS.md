@@ -18,7 +18,7 @@ line, fix the cause and run it again. Never report a mode as done, and never loo
 
 | Command | What it does |
 |---|---|
-| `npx brawl-modes new <id> [--template turn\|realtime\|offline] [--name "Name"]` | Creates `modes/<id>` from a template that already passes `check` |
+| `npx brawl-modes new <id> [--template turn\|realtime\|solo] [--name "Name"]` | Creates `modes/<id>` as a copy of a reference mode that already passes `check` |
 | `npx brawl-modes dev <id> [--players N] [--bots N] [--host 0.0.0.0]` | Plays the mode in the browser, every player side by side (http://localhost:5173); `--bots` lets the fuzz generator play the last N seats, `--host 0.0.0.0` opens it to a phone on your network |
 | `npx brawl-modes test <id> [--seed N --runs 1]` | Fuzz, sync, determinism, hydration and size checks |
 | `npx brawl-modes bench <id>` | Server cost in work units against the server's gates |
@@ -32,13 +32,16 @@ machine-readable result object on stdout (the human report goes to stderr).
 
 ## Pick a template
 
-| Template | Use it for | Server |
-|---|---|---|
-| `turn` (default) | Turn-based and board games: players act in order, nothing moves on its own | no `onTick`, all logic in `onAction` |
-| `realtime` | Things that move: positions, timers, physics | `onTick` every 50 ms moves the world by `dtMs`, actions set intent, `ctx.sleepUntil` while nothing moves |
-| `offline` | Single-player toys that need no server and no verified score | none: the client is the whole game |
+Each template is one of the kit's three reference modes, copied: read its README for what each part teaches.
 
-Online modes (turn and realtime) are multiplayer and their results are verified. Offline modes earn nothing.
+| Template | Copies | Use it for | Server |
+|---|---|---|---|
+| `turn` (default) | `duel-lite` | Turn-based and board games: players act in order, nothing moves on its own | all logic in `onAction`, asleep until the turn deadline |
+| `realtime` | `stack-race` | Things that move: positions, timers, physics | `onTick` every 50 ms moves the world by `dtMs`, actions set intent, `ctx.sleepUntil` while nothing moves |
+| `solo` | `tap-rush` | One player: puzzles, reflex games, practice | as either of the others; with one player it also plays with no connection (`docs/local-play.md`) |
+
+Every mode has a server that decides the result, so results are verified. `runtime: "offline"` (a client with no
+server) is deprecated: use `solo`.
 
 ## How an online mode works
 
@@ -70,7 +73,7 @@ client/index.html --game.send(action)--> server.js onAction(state, action, ctx) 
 
 ## Workflow
 
-1. `npx brawl-modes new <id> --template <turn|realtime|offline>`, then run `check` once: it passes as generated.
+1. `npx brawl-modes new <id> --template <turn|realtime|solo>`, then run `check` once: it passes as generated.
 2. Put the rules in `shared.js` (constants, pure helpers) and `server.js`.
 3. For every step type the server emits, add a case to `apply` in `client/model.js`, and make `sync` emit what is
    needed to rebuild it.
@@ -90,7 +93,7 @@ client/index.html --game.send(action)--> server.js onAction(state, action, ctx) 
 |---|---|---|
 | No `Math.random`, typed arrays (`ArrayBuffer`, `Uint8Array`, `DataView` ...), `WeakRef` or `FinalizationRegistry` in server-side files: those the server file or the client model imports (`server.js`, `shared.js`, `client/model.js` ...) | Not in the server sandbox; replays and restores must give identical results | `ctx.rng.next()`, `int(n)`, `pick(a)`, `shuffle(a)` on the server; plain arrays. Rendering files may use them |
 | No `eval`, `new Function`, dynamic `import()`, network (`fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`) or workers, in any file | Not available in either sandbox | Everything the client needs is imported from the mode folder |
-| No other copy of PixiJS or another big library | Unreviewable, and they fail the policy | `import { Application } from '@blockbrawl/mode-sdk/pixi'`: the kit's build, made for the mode frame (`docs/rendering.md`) |
+| No other copy of PixiJS or another big library | Unreviewable, and they fail the policy | `import { Application } from '@blockbrawl/mode-sdk/pixi'`: the kit's build, made for the mode frame and supplied by the host (`docs/rendering.md`, `docs/vendors.md`). For the game's own tiles, themes, buttons and icons, `@blockbrawl/mode-sdk/look` (`docs/look.md`) |
 | No match data outside `state` (module-level `let`, caches, closures) | The match moves between sandboxes; that data is lost and `test` reports `hydration` | Keep it in `state`; module-level `const` lookup tables are fine |
 | Validate before mutating in `onAction` | A rejected action must leave state exactly as it was (`fuzz: a rejected action changed state`) | All `throw reject('reason')` checks first, then change state |
 | Every visible change has a step | Otherwise `sync` and live clients differ (`sync: ... differs`) | Emit a step wherever state that a client shows changes |
@@ -102,7 +105,6 @@ client/index.html --game.send(action)--> server.js onAction(state, action, ctx) 
 
 The policy check is a plain text search over `.js`, `.html`, `.css` and `.json` files outside `tests/`, so it also
 matches those words in comments and strings (lowercase `fetch` in a description, for example). Rephrase them.
-An offline mode has no server side, so its whole client follows the client rules.
 
 ## Reading failures
 
@@ -130,6 +132,6 @@ loop passes and bytes of steps, and are identical on every machine.
 
 The kit's `docs/` folder (in a workspace: `node_modules/@blockbrawl-game/community-kit/docs/`):
 `getting-started.md`, `interfaces.md`, `steps-and-sync.md`, `prediction.md` (instant feedback for fast modes),
-`benchmark.md`, `limits.md`, `rendering.md` (PixiJS, render on demand, phone performance), `offline-modes.md`, `listing.md`, `publishing.md`. Working examples are in the kit's `modes/` folder:
-`duel-lite` (smallest turn-based), `stack-race`, `tile-frenzy` (8 players, never sleeps), `trail-clash`,
-`bloom-blocks` and `tap-rush` (offline).
+`benchmark.md`, `limits.md`, `rendering.md` (PixiJS, render on demand, phone performance), `look.md` (the game's
+themes, tiles, HUD and icons), `vendors.md`, `local-play.md`, `listing.md`, `publishing.md`. The three reference modes
+are in the kit's `modes/` folder: `duel-lite` (turn), `stack-race` (realtime) and `tap-rush` (solo, the look).

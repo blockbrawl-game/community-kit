@@ -10,7 +10,7 @@ mkdir my-modes
 cd my-modes
 npm init -y
 npm pkg set type=module
-npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.8.0/blockbrawl-game-community-kit-0.8.0.tgz
+npm install --save-exact https://github.com/blockbrawl-game/community-kit/releases/download/v0.11.0/blockbrawl-game-community-kit-0.11.0.tgz
 ```
 
 The kit is a GitHub release file, not an npm registry package: no account or token is needed, and npm pins its
@@ -26,7 +26,7 @@ npx brawl-modes new coin-chase --template realtime
 |---|---|
 | `turn` (the default) | Turn-based and board games: nothing moves between actions |
 | `realtime` | Things that move on their own: positions, timers, physics |
-| `offline` | Single-player toys with no server (see [offline-modes.md](offline-modes.md)) |
+| `solo` | One player; also plays with no connection (see [local-play.md](local-play.md)) |
 
 This creates `modes/coin-chase/` and, the first time, the workspace files:
 
@@ -78,16 +78,13 @@ With an AI assistant, a good first prompt is:
 
 ## 6. Learn from the examples
 
-The kit's example modes are working, reviewed code. Each has a README saying what it teaches:
+The kit's three example modes are working, reviewed code, and the templates `new` copies. Each has a README saying what it teaches:
 
 | Example | Shows |
 |---|---|
 | `duel-lite` | The smallest turn-based mode: hidden hands, validation, sync |
 | `stack-race` | Ticking and client prediction |
-| `tile-frenzy` | 8 players, ticked on every 50 ms slot, contested actions |
-| `trail-clash` | Queued input, prediction and interpolation |
-| `bloom-blocks` | A rich client: drag and drop, particles, animation |
-| `tap-rush` | An offline mode |
+| `tap-rush` | One player, local play, the game's look |
 
 Run any of them by id, for example `npx brawl-modes dev duel-lite`. Their sources are in
 `node_modules/@blockbrawl-game/community-kit/modes/`.

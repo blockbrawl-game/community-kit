@@ -16,7 +16,7 @@ The client runs in a sandboxed frame with an opaque origin and a content securit
 
 There is no `'unsafe-eval'` and no storage (`localStorage` throws in an opaque origin). WebGL and the 2D canvas work.
 For WebGL, use the kit's PixiJS build, `import { Application } from '@blockbrawl/mode-sdk/pixi'`, which works
-under this policy; see [Rendering](rendering.md).
+under this policy; see [Rendering](rendering.md). It is a vendor, supplied by the host ([vendors.md](vendors.md)).
 
 ## Numbers
 

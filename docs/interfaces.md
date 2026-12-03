@@ -20,7 +20,7 @@ The full typed definitions are in [`sdk/types.d.ts`](../sdk/types.d.ts). This pa
 - `id` must equal the folder name.
 - Every key, with its rules, is in [`schema/mode.schema.json`](../schema/mode.schema.json); add
   `"$schema": "<path to that file>"` for completion in your editor (`brawl-modes new` does). Unknown keys fail
-  `check`. The store listing keys are in [listing.md](listing.md), offline modes in [offline-modes.md](offline-modes.md).
+  `check`. The store listing keys are in [listing.md](listing.md), local play in [local-play.md](local-play.md).
 
 ## Server: `defineMode`
 

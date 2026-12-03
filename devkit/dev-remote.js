@@ -7,6 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { bundleClient, bundleServer, communityRoot, loadMode } from './build.js';
+import { hostSupplies, loadPackOption } from './host.js';
 import { createRequire } from 'node:module';
 
 // npm may install the kit's dependencies next to it rather than inside it.
@@ -18,8 +19,10 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
 };
 
-export async function startRemoteDevServer({ modeName, port = 5173, playerCount, seed, gateway = 'http://localhost:5121' }) {
+export async function startRemoteDevServer({ modeName, port = 5173, playerCount, seed, gateway = 'http://localhost:5121', pack }) {
   const mode = await loadMode(modeName);
+  const packText = loadPackOption(pack);
+  let lastClient = null;
   const { manifest } = mode;
   const count = Math.min(manifest.players.max, Math.max(manifest.players.min, playerCount ?? 2));
   const gatewayUrl = gateway.replace(/\/+$/, '');
@@ -91,11 +94,22 @@ export async function startRemoteDevServer({ modeName, port = 5173, playerCount,
     if (route === '/api/client') {
       try {
         const html = await bundleClient(mode);
+        lastClient = html;
         res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
         return res.end(html);
       } catch (error) {
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
         return res.end(error.message);
+      }
+    }
+
+    // The vendors the last built client names, and the look pack (--pack; the look's own stand-ins without it).
+    if (route === '/api/vendors') {
+      try {
+        const { vendors, pack } = hostSupplies(lastClient ?? await bundleClient(mode), packText);
+        return json(200, { vendors, pack });
+      } catch (error) {
+        return json(500, { error: error.message });
       }
     }
 

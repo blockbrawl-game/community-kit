@@ -113,7 +113,7 @@ test('the mode.json schema and validateManifest agree', () => {
   assert.match(validateManifest({ orientation: 'sideways' }).join('\n'), /orientation must be/);
 
   // Every example passes both.
-  for (const id of ['duel-lite', 'tap-rush', 'tile-frenzy']) {
+  for (const id of ['duel-lite', 'stack-race', 'tap-rush']) {
     const manifest = JSON.parse(readFileSync(path.join(root, 'modes', id, 'mode.json'), 'utf8'));
     for (const key of Object.keys(manifest)) assert.ok(key in schema.properties, `${id} uses ${key}, missing from the schema`);
   }

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/blockbrawl-game/community-kit/blob/main/schema/pack.schema.json",
+  "title": "BlockBrawl look pack (pack.json)",
+  "description": "The art and data a host gives the look (docs/look.md): images by name (look/names.json), base themes and the cosmetics catalog. `brawl-modes pack` enforces the same rules (look/src/pack-data.js), and the look checks them again at runtime.",
+  "type": "object",
+  "required": ["format", "name", "version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "format": { "const": 1 },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,39}$" },
+    "version": { "type": "string", "pattern": "^\d+\.\d+\.\d+$" },
+    "images": {
+      "description": "\"*\" for every <name>.png|webp|svg in the folder, or each image name with its file.",
+      "oneOf": [
+        { "const": "*" },
+        {
+          "type": "object",
+          "propertyNames": { "pattern": "^(ui|icon|ability)\.[a-z0-9.-]+$" },
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string", "description": "A PNG, WebP or SVG file in the pack folder." },
+              {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string" },
+                  "w": { "type": "integer", "minimum": 1, "maximum": 4096 },
+                  "h": { "type": "integer", "minimum": 1, "maximum": 4096 },
+                  "slice": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 4, "maxItems": 4, "description": "9-slice insets: top, right, bottom, left, in image pixels." }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "themes": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9_-]{1,39}$" }, "additionalProperties": { "$ref": "#/$defs/theme" } },
+    "cosmetics": {
+      "type": "object",
+      "properties": {
+        "board": { "type": "object", "additionalProperties": { "$ref": "#/$defs/boardPaint" } },
+        "background": { "type": "object", "additionalProperties": { "type": "object", "required": ["background"], "properties": { "background": { "$ref": "#/$defs/twoColors" }, "hud": { "$ref": "#/$defs/hud" } } } },
+        "block": { "type": "object", "additionalProperties": { "type": "object", "required": ["style", "palette"], "properties": { "style": { "$ref": "#/$defs/tileStyle" }, "palette": { "$ref": "#/$defs/palette" } } } },
+        "effect": { "type": "object", "additionalProperties": { "$ref": "#/$defs/fx", "required": ["particle", "burst"] } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": { "type": "string", "description": "#rrggbb, rgb() or rgba()." },
+    "twoColors": { "type": "array", "items": { "$ref": "#/$defs/color" }, "minItems": 2, "maxItems": 2 },
+    "palette": { "type": "array", "items": { "$ref": "#/$defs/color" }, "minItems": 1, "maxItems": 16 },
+    "tileStyle": { "enum": ["bevel", "glow", "gem", "flat"] },
+    "boardPaint": { "type": "object", "required": ["rim", "bed", "light", "dark"], "properties": { "rim": { "$ref": "#/$defs/color" }, "bed": { "$ref": "#/$defs/color" }, "light": { "$ref": "#/$defs/color" }, "dark": { "$ref": "#/$defs/color" } } },
+    "hud": { "type": "object", "properties": { "text": { "$ref": "#/$defs/color" }, "dim": { "$ref": "#/$defs/color" }, "accent": { "$ref": "#/$defs/color" }, "card": { "$ref": "#/$defs/color" } } },
+    "fx": {
+      "type": "object",
+      "properties": {
+        "particle": { "type": "string", "description": "A glyph name (look-pixi GLYPH_NAMES)." },
+        "burst": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "shake": { "type": "number", "minimum": 0, "maximum": 30 },
+        "shards": { "type": "boolean" }, "ring": { "type": "boolean" }, "rise": { "type": "boolean" }, "confetti": { "type": "boolean" },
+        "ambient": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string" }, "count": { "type": "integer" }, "fps": { "type": "integer" } } }] }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["background", "palette"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 40 },
+        "background": { "$ref": "#/$defs/twoColors" },
+        "palette": { "$ref": "#/$defs/palette" },
+        "tileStyle": { "$ref": "#/$defs/tileStyle" },
+        "board": { "type": "object", "properties": { "tint": { "type": "integer", "minimum": 0, "maximum": 16777215 }, "paint": { "$ref": "#/$defs/boardPaint" } } },
+        "shadow": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["alpha", "offset"], "properties": { "alpha": { "type": "number" }, "offset": { "type": "number" } } }] },
+        "hud": { "$ref": "#/$defs/hud" },
+        "snowCaps": { "type": "boolean" },
+        "fx": { "$ref": "#/$defs/fx" }
+      }
+    }
+  }
+}

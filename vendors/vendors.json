@@ -1,0 +1,23 @@
+{
+  "look-pixi@1.0.0": {
+    "specifier": "@blockbrawl/mode-sdk/look-pixi",
+    "file": "look-pixi@1.0.0.js",
+    "sha256": "e717c9b9ad231f7dc9b32f835c3362f60e18b0a7e0aa138d54b95fb3d2895b96",
+    "requires": [
+      "pixi@8.23.0",
+      "look@1.0.0"
+    ]
+  },
+  "look@1.0.0": {
+    "specifier": "@blockbrawl/mode-sdk/look",
+    "file": "look@1.0.0.js",
+    "sha256": "c8efc04b961c7b4c08ef323aa82decb6776b84bf912e8e71a115b2ca5760aa6c",
+    "requires": []
+  },
+  "pixi@8.23.0": {
+    "specifier": "@blockbrawl/mode-sdk/pixi",
+    "file": "pixi@8.23.0.js",
+    "sha256": "ca2290f3fef0b25124f6a2702e0f4a0c44e124baf22479cca45641c045288628",
+    "requires": []
+  }
+}
