@@ -1,5 +1,10 @@
-// Node `vm` host for a mode: the dev kit twin of the ClearScript sandbox used in the silo.
-import vm from 'node:vm';
+// V8 isolate host for a mode (isolated-vm): the dev kit twin of the ClearScript sandbox used in the silo.
+//
+// The mode runs in an isolate of its own, with its own heap and its own built-ins. Nothing from this process is put
+// into it, no host function or object, so no constructor chain leads back to Node. Calls go in as primitives and
+// come back as one string. (Node's `vm` module is not a security boundary: a host object's `.constructor` reaches
+// the host's `process`.)
+import ivm from 'isolated-vm';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { communityRoot, limits as defaultLimits } from './build.js';
@@ -7,8 +12,8 @@ import { counterName, instrument } from './work.js';
 import { decodeFrames, legacyStepsJsonLength } from './wire.js';
 
 const preludeSource = readFileSync(path.join(communityRoot, 'runtime', 'prelude.js'), 'utf8');
-const preludeScript = new vm.Script(preludeSource, { filename: 'prelude.js' });
-const callScript = new vm.Script('__bb[__bbFn](__bbA, __bbB, __bbC)', { filename: 'host-call.js' });
+// The prelude's entry point, looked up on every call as it always was.
+const callSource = '(function (fn, a, b, c) { return __bb[fn](a, b, c); })';
 
 /** The mode threw something other than a rejection, or broke a limit. The match cannot continue. */
 export class ModeError extends Error {
@@ -22,11 +27,12 @@ export class ModeError extends Error {
 export class Sandbox {
   /**
    * @param {string} bundle bundled mode script
-   * @param {{ maxCallMs?: number, countWork?: boolean }} [options] countWork: run an instrumented copy of the
-   *   bundle that counts work units (devkit/work.js); each call's count is in `work`.
+   * @param {{ maxCallMs?: number, maxHeapMb?: number, countWork?: boolean }} [options] countWork: run an
+   *   instrumented copy of the bundle that counts work units (devkit/work.js); each call's count is in `work`.
    */
   constructor(bundle, options = {}) {
     this.maxCallMs = options.maxCallMs ?? defaultLimits.maxCallMs;
+    this.maxHeapMb = options.maxHeapMb ?? defaultLimits.maxHeapMb;
     this.callTimes = [];
     this.logs = [];
     /** With countWork: one { fn, units, bytes } per call, in order. */
@@ -34,25 +40,55 @@ export class Sandbox {
     /** The players' ids in setup order (MatchHost sets it): private steps name a player by index. */
     this.playerIds = [];
     this.workUnits = 0;
-    // An empty context: JavaScript built-ins only. No require, process, timers or network.
-    this.context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } });
+    // A fresh isolate: JavaScript built-ins only. No require, process, timers or network.
+    this.isolate = new ivm.Isolate({ memoryLimit: this.maxHeapMb });
+    const context = this.isolate.createContextSync();
     let source = bundle;
+    this.readUnits = null;
     if (options.countWork) {
-      // The counter lives here, outside the mode's reach: the mode can only call it (which only adds),
-      // never read or reset it, and its name is random so the mode cannot shadow it.
+      // The counter lives in the isolate, in a closure: the mode can only call it (which only adds), never read
+      // or reset it, and its name is random so the mode cannot shadow it. Only this host holds the reader.
       const name = counterName();
-      const self = this;
-      Object.defineProperty(this.context, name, {
-        value: function count() { self.workUnits++; },
-        writable: false, configurable: false, enumerable: false,
-      });
+      this.readUnits = this.isolate.compileScriptSync(`(function () {
+        var units = 0;
+        Object.defineProperty(globalThis, ${JSON.stringify(name)}, {
+          value: function count() { units++; }, writable: false, configurable: false, enumerable: false,
+        });
+        return function read() { return units; };
+      })()`, { filename: 'work-counter.js' }).runSync(context, { reference: true });
       source = instrument(bundle, name);
     }
-    preludeScript.runInContext(this.context);
+    this.isolate.compileScriptSync(preludeSource, { filename: 'prelude.js' }).runSync(context);
     try {
-      vm.runInContext(source, this.context, { filename: 'mode-server.js', timeout: 1000 });
+      this.isolate.compileScriptSync(source, { filename: 'mode-server.js' }).runSync(context, { timeout: 1000 });
     } catch (error) {
+      this.dispose();
       throw new ModeError(`Mode failed to load: ${error.message}`, { stack: error.stack });
+    }
+    this.callRef = this.isolate.compileScriptSync(callSource, { filename: 'host-call.js' }).runSync(context, { reference: true });
+  }
+
+  /** Frees the isolate. The sandbox cannot be called again. */
+  dispose() {
+    if (!this.isolate.isDisposed) this.isolate.dispose();
+  }
+
+  /** Runs one prelude entry point with up to three primitive arguments and returns what it returned. */
+  #invoke(fn, args) {
+    const unitsBefore = this.readUnits ? this.readUnits.applySync() : 0;
+    try {
+      // Primitives only cross: strings, numbers and undefined go in, a string comes out.
+      return this.callRef.applySync(undefined, [fn, args[0], args[1], args[2]], { timeout: this.maxCallMs });
+    } catch (error) {
+      if (this.isolate.isDisposed) {
+        throw new ModeError(`${fn}() exceeded the ${this.maxHeapMb} MB heap limit.`, { limit: 'maxHeapMb' });
+      }
+      if (/timed out/i.test(error.message)) {
+        throw new ModeError(`${fn}() exceeded the ${this.maxCallMs} ms time limit.`, { limit: 'maxCallMs' });
+      }
+      throw new ModeError(`${fn}() crashed the sandbox: ${error.message}`, { stack: error.stack });
+    } finally {
+      if (this.readUnits && !this.isolate.isDisposed) this.workUnits += this.readUnits.applySync() - unitsBefore;
     }
   }
 
@@ -61,21 +97,9 @@ export class Sandbox {
    * steps carrying their JSON text and a player index) and the raw string (used for hashing).
    */
   call(fn, args = []) {
-    this.context.__bbFn = fn;
-    this.context.__bbA = args[0];
-    this.context.__bbB = args[1];
-    this.context.__bbC = args[2];
     const started = performance.now();
     const unitsBefore = this.workUnits;
-    let raw;
-    try {
-      raw = callScript.runInContext(this.context, { timeout: this.maxCallMs });
-    } catch (error) {
-      if (error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
-        throw new ModeError(`${fn}() exceeded the ${this.maxCallMs} ms time limit.`, { limit: 'maxCallMs' });
-      }
-      throw new ModeError(`${fn}() crashed the sandbox: ${error.message}`, { stack: error.stack });
-    }
+    const raw = this.#invoke(fn, args);
     this.callTimes.push(performance.now() - started);
     if (typeof raw !== 'string') throw new ModeError(`${fn}() returned no result.`);
     let out;
@@ -103,7 +127,7 @@ export class Sandbox {
   sync(playerIndex) {
     const started = performance.now();
     const unitsBefore = this.workUnits;
-    const { raw } = this.#plain('sync', [playerIndex]);
+    const raw = this.#plain('sync', [playerIndex]);
     this.callTimes.push(performance.now() - started);
     if (!raw.startsWith('{')) {
       const out = decodeFrames(raw);
@@ -116,27 +140,18 @@ export class Sandbox {
   }
 
   #plain(fn, args) {
-    this.context.__bbFn = fn;
-    this.context.__bbA = args[0];
-    this.context.__bbB = args[1];
-    this.context.__bbC = args[2];
-    try {
-      return { raw: callScript.runInContext(this.context, { timeout: this.maxCallMs }) };
-    } catch (error) {
-      if (error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') {
-        throw new ModeError(`${fn}() exceeded the ${this.maxCallMs} ms time limit.`, { limit: 'maxCallMs' });
-      }
-      throw new ModeError(`${fn}() crashed the sandbox: ${error.message}`, { stack: error.stack });
-    }
+    const raw = this.#invoke(fn, args);
+    if (typeof raw !== 'string') throw new ModeError(`${fn}() returned no result.`);
+    return raw;
   }
 
   exportState() {
-    return this.#plain('exportState', []).raw;
+    return this.#plain('exportState', []);
   }
 
   /** Returns the restored wake time (devkit/wire.js). */
   importState(snapshotJson) {
-    const { raw } = this.#plain('importState', [snapshotJson]);
+    const raw = this.#plain('importState', [snapshotJson]);
     const out = decodeFrames(raw);
     if (out.error !== null || out.wake === null) throw new ModeError(`importState failed: ${out.error}`);
     return out.wake;

@@ -15,7 +15,7 @@ The two halves talk through **steps**: small JSON facts the server emits and the
 
 ## Quick start
 
-Requires Node 20 or newer. In an empty folder:
+Requires Node 24 or newer. In an empty folder:
 
 ```bash
 npm init -y

@@ -38,12 +38,13 @@
     "new": "node devkit/cli.js new"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "dependencies": {
     "@microsoft/signalr": "^11.0.0",
     "acorn": "^8.19.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "isolated-vm": "^7.0.2"
   },
   "devDependencies": {
     "pixi.js": "8.23.0"

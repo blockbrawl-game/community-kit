@@ -52,6 +52,13 @@ Shared libraries and the game's look.
 - **CLI**: `brawl-modes pack <dir>` builds and checks a look pack; `dev --pack <dir>` plays a mode with one;
   `build` prints the vendors a client names. New schema `schema/pack.schema.json`.
 
+- **The dev kit's sandbox is a V8 isolate** (`isolated-vm`) instead of Node's `vm` module, which a mode could leave:
+  `this.constructor.constructor('return process')()` reached the host's `process` from a mode's top level, and so did
+  the work counter's `.constructor`. Nothing from the host is in the isolate now; calls pass primitives in and get a
+  string back, and the work counter is a closure inside the isolate. The isolate's heap is limited to `maxHeapMb`, as
+  on the server; a mode that goes over it stops with a `maxHeapMb` error. **Node 24 or newer** is required (the
+  package ships prebuilt binaries for Node 24 and 26 on Windows, macOS and Linux, so nothing is compiled at install).
+
 **Build output changed** for modes that import `@blockbrawl/mode-sdk/pixi`: their client hashes change, and a host
 must supply the vendors they name. Other modes' builds are unchanged. Server bundles and bench numbers are unchanged.
 

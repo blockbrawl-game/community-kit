@@ -11,7 +11,8 @@
       "dependencies": {
         "@microsoft/signalr": "^11.0.0",
         "acorn": "^8.19.0",
-        "esbuild": "^0.28.2"
+        "esbuild": "^0.28.2",
+        "isolated-vm": "^7.0.2"
       },
       "bin": {
         "brawl-modes": "devkit/cli.js"
@@ -607,6 +608,19 @@
       "dev": true,
       "license": "MIT"
     },
+    "node_modules/isolated-vm": {
+      "version": "7.0.2",
+      "resolved": "https://registry.npmjs.org/isolated-vm/-/isolated-vm-7.0.2.tgz",
+      "integrity": "sha512-Z1sYxpptGyGiKblG16EJEdP5x9/68C6AuqFFsewnrxlwSlrTLHKqtRMogOjcYZ0f8/cijMaRi+XwiHVQ1+uG+g==",
+      "hasInstallScript": true,
+      "license": "ISC",
+      "dependencies": {
+        "node-gyp-build": "^4.8.4"
+      },
+      "engines": {
+        "node": ">=24.0.0"
+      }
+    },
     "node_modules/js-binary-schema-parser": {
       "version": "2.0.3",
       "resolved": "https://registry.npmjs.org/js-binary-schema-parser/-/js-binary-schema-parser-2.0.3.tgz",
@@ -632,6 +646,17 @@
         "encoding": {
           "optional": true
         }
+      }
+    },
+    "node_modules/node-gyp-build": {
+      "version": "4.8.4",
+      "resolved": "https://registry.npmjs.org/node-gyp-build/-/node-gyp-build-4.8.4.tgz",
+      "integrity": "sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==",
+      "license": "MIT",
+      "bin": {
+        "node-gyp-build": "bin.js",
+        "node-gyp-build-optional": "optional.js",
+        "node-gyp-build-test": "build-test.js"
       }
     },
     "node_modules/parse-svg-path": {

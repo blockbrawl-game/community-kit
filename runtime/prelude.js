@@ -1,6 +1,6 @@
 // Sandbox prelude for community game modes (wire format v3).
 //
-// This is a plain script, not a module. It is evaluated first in a fresh V8 context (Node `vm` in the
+// This is a plain script, not a module. It is evaluated first in a fresh V8 context (an isolate in the
 // dev kit, ClearScript in the silo), then the bundled mode script is evaluated, which defines
 // `globalThis.__bbMode`. The host then drives the mode only through the functions on `globalThis.__bb`, so the
 // same prelude works unchanged on both hosts.
@@ -120,9 +120,8 @@
     delete globalThis[name];
   });
 
-  // No code from strings. The dev kit host already refuses it; the server host has no such switch, so the
-  // entry points are closed here to make both behave the same: eval is gone, and every function constructor
-  // (plain, async, generator, async generator) throws.
+  // No code from strings. Neither host has a switch for it, so the entry points are closed here, the same on
+  // both: eval is gone, and every function constructor (plain, async, generator, async generator) throws.
   (function () {
     var RealFunction = Function;
     function blocked() {

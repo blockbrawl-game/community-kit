@@ -89,7 +89,7 @@ export class MatchHost {
   }
 
   #newSandbox() {
-    const sandbox = new Sandbox(this.bundle, { maxCallMs: this.limits.maxCallMs, countWork: this.countWork });
+    const sandbox = new Sandbox(this.bundle, { maxCallMs: this.limits.maxCallMs, maxHeapMb: this.limits.maxHeapMb, countWork: this.countWork });
     sandbox.playerIds = this.players.map((p) => p.id);
     return sandbox;
   }
@@ -192,6 +192,7 @@ export class MatchHost {
     this.sandbox.callTimes = previous.callTimes;
     this.sandbox.work = previous.work;
     this.sandbox.logs = previous.logs;
+    previous.dispose();
     this.wake = this.sandbox.importState(snapshot);
   }
 

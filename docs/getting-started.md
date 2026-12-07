@@ -1,7 +1,7 @@
 # Getting started: your first mode
 
 From an empty folder to a mode that passes review's automatic checks, in about fifteen minutes. Written so that a
-person or an AI assistant can follow it step by step. You need Node 20 or newer.
+person or an AI assistant can follow it step by step. You need Node 24 or newer.
 
 ## 1. Make a workspace
 
