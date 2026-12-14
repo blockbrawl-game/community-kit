@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@microsoft/signalr": "^11.0.0",
-    "acorn": "^8.19.0",
+    "acorn": "^8.19.1",
     "esbuild": "^0.28.2"
   },
   "devDependencies": {
